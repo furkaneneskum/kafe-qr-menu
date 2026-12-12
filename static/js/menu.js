@@ -8,7 +8,6 @@ const ORDERS_KEY = `kafe_orders_${tableToken}`;
 const items = new Map();   // ürün id -> ürün bilgisi
 const cart = new Map();    // ürün id -> { qty, note }
 
-const $ = (id) => document.getElementById(id);
 
 // --- Menüyü yükle ------------------------------------------------------------
 
