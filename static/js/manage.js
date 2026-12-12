@@ -16,12 +16,17 @@ async function safely(fn) {
 
 // --- Sekmeler ------------------------------------------------------------------
 
+// Menü sekmesi: ürünler ve kategoriler aynı sayfada; biri değişince ikisi de yenilenir.
+async function loadMenuTab() {
+  await loadItems();
+  await loadCategories();
+}
+
 // Panel (panel.js) sekme açılınca ilgili fonksiyonu bu tablodan çağırır.
 const manageLoaders = {
   report: loadReport,
   orders: loadOrders,
-  items: loadItems,
-  categories: loadCategories,
+  items: loadMenuTab,
   tables: loadTables,
   users: loadUsers,
 };
@@ -234,7 +239,7 @@ $("category-form").addEventListener("submit", (event) => {
   safely(async () => {
     await admin("POST", "/categories", { name: f.name.value, sort_order: Number(f.sort_order.value) || 0 });
     event.target.reset();
-    await loadCategories();
+    await loadMenuTab();
   });
 });
 
@@ -249,8 +254,8 @@ async function loadTables() {
       <div class="qr-link">${esc(t.menu_url)}</div>
       <div class="card-actions no-print">
         <a class="btn btn-sm" href="${esc(t.menu_url)}" target="_blank" rel="noopener">Aç</a>
-        <button class="btn-sm" data-regen-table="${t.id}">Yeni QR</button>
-        <button class="btn-sm" data-toggle-table="${t.id}" data-active="${t.is_active}">${t.is_active ? "Pasifleştir" : "Aktifleştir"}</button>
+        <button class="btn-sm" data-regen-table="${t.id}">QR'ı yenile</button>
+        <button class="btn-sm" data-toggle-table="${t.id}" data-active="${t.is_active}">${t.is_active ? "Kapat" : "Aç"}</button>
       </div>
     </div>`).join("");
 
@@ -280,7 +285,7 @@ async function loadUsers() {
       <td class="num">
         <button class="btn-sm" data-password-user="${u.id}" data-name="${esc(u.username)}">Parola değiştir</button>
         ${u.id === currentUser.id ? "<span class='muted'>(siz)</span>" :
-          `<button class="btn-sm" data-toggle-user="${u.id}" data-active="${u.is_active}">${u.is_active ? "Pasifleştir" : "Aktifleştir"}</button>`}
+          `<button class="btn-sm" data-toggle-user="${u.id}" data-active="${u.is_active}">${u.is_active ? "Kapat" : "Aç"}</button>`}
       </td>
     </tr>`).join("");
 }
@@ -334,12 +339,12 @@ document.addEventListener("click", (event) => {
   } else if (d.renameCategory) {
     const name = prompt("Yeni kategori adı:", d.name);
     if (!name) return;
-    safely(async () => { await admin("PATCH", `/categories/${d.renameCategory}`, { name }); await loadCategories(); });
+    safely(async () => { await admin("PATCH", `/categories/${d.renameCategory}`, { name }); await loadMenuTab(); });
   } else if (d.deleteCategory) {
     if (!confirm("Kategori silinsin mi?")) return;
-    safely(async () => { await admin("DELETE", `/categories/${d.deleteCategory}`); await loadCategories(); });
+    safely(async () => { await admin("DELETE", `/categories/${d.deleteCategory}`); await loadMenuTab(); });
   } else if (d.regenTable) {
-    if (!confirm("Yeni QR üretilirse eski QR kod çalışmaz. Devam edilsin mi?")) return;
+    if (!confirm("QR yenilenirse eski QR kod çalışmaz. Devam edilsin mi?")) return;
     safely(async () => { await admin("POST", `/tables/${d.regenTable}/regenerate-token`); await loadTables(); });
   } else if (d.toggleTable) {
     safely(async () => {

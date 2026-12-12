@@ -2,6 +2,24 @@
 
 Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu okutup menüyü telefonunda açar ve sipariş verir. Sipariş mutfak ekranına düşer. Yönetici ise menüyü, masaları, personeli ve günlük satışları panelden yönetir.
 
+## Ekran görüntüleri
+
+**Müşteri (telefon)**
+
+<p>
+  <img src="docs/screenshots/musteri-menu.png" width="250" alt="Fotoğraflı menü">
+  <img src="docs/screenshots/musteri-menu-yiyecek-tatli.png" width="250" alt="Yiyecek ve tatlılar">
+  <img src="docs/screenshots/musteri-sepet.png" width="250" alt="Sepet">
+</p>
+
+**Personel paneli**
+
+![Siparişler](docs/screenshots/panel-siparisler.png)
+![Günlük rapor](docs/screenshots/panel-rapor.png)
+![Masalar ve QR kodlar](docs/screenshots/panel-masalar-qr.png)
+
+> Yukarıdaki ekran görüntülerinde örnek (demo) menü ve sipariş verisi vardır.
+
 ## Özellikler
 
 **Müşteri (giriş gerekmez, QR ile)**

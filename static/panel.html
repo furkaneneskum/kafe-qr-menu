@@ -49,11 +49,10 @@
 
     <main class="wrap">
       <nav class="tabs no-print">
-        <button class="tab" data-tab="board">Mutfak ve servis <span class="count hidden" id="board-count"></span></button>
-        <button class="tab admin-only" data-tab="report">Günlük rapor</button>
-        <button class="tab admin-only" data-tab="orders">Sipariş geçmişi</button>
-        <button class="tab admin-only" data-tab="items">Ürünler</button>
-        <button class="tab admin-only" data-tab="categories">Kategoriler</button>
+        <button class="tab" data-tab="board">Siparişler <span class="count hidden" id="board-count"></span></button>
+        <button class="tab admin-only" data-tab="report">Rapor</button>
+        <button class="tab admin-only" data-tab="orders">Geçmiş</button>
+        <button class="tab admin-only" data-tab="items">Menü</button>
         <button class="tab admin-only" data-tab="tables">Masalar ve QR</button>
         <button class="tab admin-only" data-tab="users">Personel</button>
         <button class="tab" data-tab="account">Hesabım</button>
@@ -131,10 +130,8 @@
             <tbody id="items-body"></tbody>
           </table>
         </div>
-      </section>
-
-      <!-- Kategoriler -->
-      <section data-panel="categories" class="hidden">
+      
+        <h3 class="section-gap">Kategoriler</h3>
         <form class="card row" id="category-form">
           <div><label>Yeni kategori adı</label><input name="name" required maxlength="60"></div>
           <div style="flex:0 0 110px"><label>Sıra</label><input name="sort_order" type="number" value="0"></div>
