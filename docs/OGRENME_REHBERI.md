@@ -153,7 +153,7 @@ Dikkat: `OrderIn` içinde fiyat alanı **yok**. İstemci fazladan alan gönderse
 
 ### Router'lar
 - `public.py`: Müşteri. Her istekte önce token'dan masa bulunur.
-- `auth.py`: Giriş. "Kullanıcı yok" ve "parola yanlış" için **aynı mesaj** verilir, böylece hangi kullanıcı adlarının var olduğu sızmaz.
+- `auth.py`: Giriş, ilk kurulum (`/setup`: hiç hesap yokken ve doğru kurulum koduyla, tek SQL komutuyla, yarış durumuna karşı) ve kendi parolanı değiştirme. Giriş. "Kullanıcı yok" ve "parola yanlış" için **aynı mesaj** verilir, böylece hangi kullanıcı adlarının var olduğu sızmaz.
 - `staff.py`: `dependencies=[Depends(get_current_user)]` ile tüm yollar girişe bağlanır.
 - `admin.py`: Aynı şekilde `require_admin`.
 
@@ -173,8 +173,9 @@ Dikkat: `OrderIn` içinde fiyat alanı **yok**. İstemci fazladan alan gönderse
 
 - `common.js`: `api()` fonksiyonu `fetch`'i sarar; token ekler, hataları anlamlı mesaja çevirir. `esc()` **XSS** koruması yapar: müşteri notuna `<script>` yazılırsa mutfak ekranında kod olarak çalışmaz, düz metin görünür.
 - `menu.js`: Sepet bir `Map` (ürün id → `{qty, note}`). Ekrandaki toplam sadece gösterim içindir, gerçek tutarı sunucu hesaplar. Sipariş durumu 5 saniyede bir sorulur (**polling**). Menü yenilenince artık satışta olmayan ürünler sepetten çıkarılır.
-- `kitchen.js`: Siparişleri durumlarına göre sütunlara dağıtır. Butonlar tek bir dinleyiciyle yönetilir (**event delegation**): her butona ayrı dinleyici eklemek yerine `document`'e bir tane. Yeni bir sipariş ya da çağrı geldiğinde Web Audio API ile kısa bir ses çalınır.
-- `admin.js`: Sekmeler, formlar, sipariş geçmişi. QR görüntüleri sunucudan SVG olarak gelir (`app/qrcode_svg.py`).
+- `panel.html` + `panel.js`: Personelin tek giriş sayfası. Giriş, ilk kurulum formu, sekmeler ve "Hesabım" burada. Sekmeler role göre gizlenir; ama **asıl yetki kontrolü sunucudadır** (gizlemek güvenlik değil, düzen içindir). `kitchen.html` ve `admin.html` eski adresler için panele yönlendirir.
+- `board.js` (eski `kitchen.js`): Siparişleri durumlarına göre sütunlara dağıtır. Butonlar tek bir dinleyiciyle yönetilir (**event delegation**): her butona ayrı dinleyici eklemek yerine `document`'e bir tane. Yeni bir sipariş ya da çağrı geldiğinde Web Audio API ile kısa bir ses çalınır.
+- `manage.js` (eski `admin.js`): Yönetici sekmelerinin içeriği: formlar, sipariş geçmişi. QR görüntüleri sunucudan SVG olarak gelir (`app/qrcode_svg.py`).
 
 > `app/qrcode_svg.py` projenin ana konusu dışında; QR standardının küçük bir uygulaması. Önce "kara kutu" gibi kullanman yeterli: `qr_svg(link)` bir SVG metni döner. Merak edersen dosyanın başındaki 4 adımlık özeti oku.
 

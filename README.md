@@ -10,17 +10,22 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 - Siparişin durumunu canlı takip etme (Alındı → Hazırlanıyor → Hazır → Servis edildi) ve ödenecek toplamı görme
 - "Garson çağır" ve "Hesap iste" butonları
 
-**Mutfak ve servis ekranı (personel girişi)**
+**Personel paneli (`/panel.html`, tek giriş)**
+Personel yalnızca "Mutfak ve servis" ve "Hesabım" sekmelerini görür. Yönetici tüm sekmeleri görür. Yetki kontrolü sunucuda da yapılır.
+
+*Mutfak ve servis sekmesi*
 - Siparişler durumlarına göre sütunlarda, 5 saniyede bir güncellenir
 - Yeni sipariş veya çağrı gelince kısa bir sesli uyarı (kapatılabilir)
 - 15 dakikayı geçen siparişler kırmızıyla işaretlenir
 - Garson ve hesap çağrıları ekranın üstünde görünür
 
-**Yönetim paneli (sadece yönetici)**
+*Yönetici sekmeleri*
 - Ürün ve kategori ekleme, düzenleme, "tükendi" olarak işaretleme
 - Ürün fotoğrafı yükleme: fotoğraf tarayıcıda küçültülür, sunucuda gerçekten resim olup olmadığı kontrol edilir
 - Masa ekleme, QR kod oluşturma ve yazdırma, QR kodu yenileme (QR sunucuda üretilir, internet gerekmez)
 - Personel hesapları, parola sıfırlama, hesabı pasifleştirme
+- Hesabım: herkes kendi parolasını (mevcut parolayı bilerek) değiştirir
+- İlk kurulum: sunucuda hiç hesap yokken panel "İlk kurulum" formunu gösterir; ilk yönetici parolasını sen tarayıcıda yazarsın
 - Gün ve duruma göre sipariş geçmişi
 - Günlük rapor: ciro, tahsil edilen tutar, sipariş sayısı, ortalama tutar, en çok satanlar, saatlik satış
 
@@ -55,8 +60,7 @@ Ayarlar ortam değişkenleriyle değiştirilir (liste `.env.example` dosyasında
 
 Ardından:
 - Ana sayfa: http://localhost:8000
-- Mutfak ekranı: http://localhost:8000/kitchen.html (`mutfak` / `mutfak12345`)
-- Yönetim paneli: http://localhost:8000/admin.html (`admin` / `admin12345`)
+- Personel paneli: http://localhost:8000/panel.html (yönetici: `admin` / `admin12345`, personel: `mutfak` / `mutfak12345`; yalnızca geliştirme ortamında)
 - API belgeleri: http://localhost:8000/docs
 - Müşteri menüsü: `python -m app.seed` çıktısındaki masa linkleri ya da paneldeki "Masalar ve QR" sekmesi
 

@@ -200,3 +200,9 @@ table.data td .btn-sm, table.data td button { margin: 2px 0; }
 .admin-thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--brand-soft); display: block; }
 .admin-thumb.thumb-empty { font-size: 1.1rem; }
 .photo-cell { display: flex; align-items: center; gap: 10px; }
+
+/* Panel: sekmedeki bekleyen sipariş sayısı ve parola penceresi */
+.tab .count { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px; border-radius: 999px;
+  background: #c0392b; color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
+dialog.ask { border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: min(92vw, 360px); }
+dialog.ask::backdrop { background: rgba(0, 0, 0, .35); }

@@ -60,8 +60,7 @@ Servisin **Variables** sekmesine şunları ekle:
 | `KAFE_NAME` | Kafenin adı, ör. `Kahve Durağı` |
 | `KAFE_DB_PATH` | `/data/kafe.db` |
 | `KAFE_SECRET_KEY` | Uzun rastgele bir değer (aşağıda nasıl üretileceği var) |
-| `KAFE_ADMIN_PASSWORD` | Yönetici parolası (en az 10 karakter) |
-| `KAFE_STAFF_PASSWORD` | Mutfak parolası (en az 10 karakter) |
+| `KAFE_SETUP_CODE` | Kendi belirlediğin kurulum kodu (en az 8 karakter). Yalnızca ilk yönetici hesabını açarken kullanılır. |
 | `KAFE_PUBLIC_BASE_URL` | Uygulamanın adresi, ör. `https://kafe-qr-menu-production.up.railway.app` (5. adımda alacaksın) |
 
 Rastgele gizli anahtar üretmek için bilgisayarında:
@@ -117,3 +116,12 @@ Veritabanı tek bir dosya: `/data/kafe.db`. Gerçek bir kafede düzenli yedek al
 - [ ] `.env` ve `kafe.db` GitHub'da yok (`.gitignore`)
 - [ ] Adres `https://` ile başlıyor
 - [ ] Çok fazla hatalı giriş denemesi 5 dakika engelleniyor (kodda hazır)
+
+
+## İlk yönetici hesabı ve parola kurtarma
+
+**İlk kurulum:** Uygulama ilk kez açıldığında hiç hesap yoktur. `https://<adresin>/panel.html` sayfası "İlk kurulum" formunu gösterir. `KAFE_SETUP_CODE` değerini, istediğin kullanıcı adını ve parolanı yazarsın. Parola yalnızca tarayıcında yazılır; Railway'e ya da sohbete yazman gerekmez. Hesap açıldıktan sonra form bir daha görünmez ve kod işe yaramaz. İstersen `KAFE_SETUP_CODE` değişkenini silebilirsin. Personel hesaplarını panelde **Personel** sekmesinden açarsın.
+
+**Eski yöntem (isteğe bağlı):** `KAFE_ADMIN_PASSWORD` ve `KAFE_STAFF_PASSWORD` birlikte (en az 10 karakter) verilirse uygulama ilk açılışta `admin` ve `mutfak` hesaplarını bunlarla oluşturur. Bu değişkenler yalnızca ilk açılışta okunur; sonradan değiştirmek parolayı değiştirmez. Parolayı panelde **Hesabım** sekmesinden değiştir.
+
+**Parolamı unuttum:** Yönetici başka bir yöneticinin ya da personelin parolasını panelde **Personel → Parola değiştir** ile sıfırlar. Tek yönetici parolasını unuttuysa Railway'de iki geçici değişken ekle: `KAFE_RESET_USER` (kullanıcı adı) ve `KAFE_RESET_PASSWORD` (yeni parola, en az 10 karakter). Deploy et, giriş yapabildiğini gör, sonra iki değişkeni de sil ve yeniden deploy et. Silmezsen parola her açılışta bu değere geri yazılır.

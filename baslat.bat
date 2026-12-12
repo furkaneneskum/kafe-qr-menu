@@ -35,8 +35,8 @@ if not exist "kafe.db" (
 )
 
 echo [3/3] Uygulama calisiyor: http://localhost:8000
-echo   Mutfak ekrani : mutfak / mutfak12345
-echo   Yonetim paneli: admin  / admin12345
+echo   Personel paneli: http://localhost:8000/panel.html
+echo   Yonetici: admin  / admin12345   Personel: mutfak / mutfak12345
 echo Kapatmak icin bu pencereyi kapatin.
 echo.
 rem Sunucu acilsin diye 3 saniye bekleyip tarayiciyi ac.

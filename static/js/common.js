@@ -105,60 +105,33 @@ function toast(message) {
   toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
 }
 
-// Personel sayfaları için giriş akışı.
-// loginEl: giriş formunu içeren bölüm, appEl: girişten sonra görünen bölüm.
-async function setupLogin({ loginEl, appEl, requiredRole, onReady }) {
-  const form = loginEl.querySelector("form");
-  const errorEl = loginEl.querySelector(".error");
+const $ = (id) => document.getElementById(id);
 
-  function showLogin(message = "") {
-    appEl.classList.add("hidden");
-    loginEl.classList.remove("hidden");
-    errorEl.textContent = message;
-  }
-
-  function accept(user) {
-    if (requiredRole === "admin" && user.role !== "admin") {
-      setToken(null);
-      showLogin("Bu sayfa için yönetici hesabı gerekir.");
-      return;
-    }
-    loginEl.classList.add("hidden");
-    appEl.classList.remove("hidden");
-    onReady(user);
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    errorEl.textContent = "";
-    const data = new FormData(form);
-    try {
-      const res = await api("POST", "/api/auth/login", {
-        username: data.get("username"),
-        password: data.get("password"),
-      });
-      setToken(res.access_token);
-      form.reset();
-      accept(res.user);
-    } catch (err) {
-      errorEl.textContent = err.message;
-    }
+// Parola isteyen küçük pencere. window.prompt() yazılanı düz metin gösterir;
+// bu pencere gerçek bir parola kutusu (noktalı) kullanır. Vazgeçilirse null döner.
+function askPassword(title) {
+  return new Promise((resolve) => {
+    const dialog = document.createElement("dialog");
+    dialog.className = "ask";
+    dialog.innerHTML = `
+      <form method="dialog">
+        <h3>${esc(title)}</h3>
+        <div class="field"><input type="password" name="pw" minlength="8" maxlength="200"
+          autocomplete="new-password" placeholder="En az 8 karakter" required></div>
+        <div class="row" style="justify-content:flex-end">
+          <button type="button" data-cancel style="flex:0 0 auto">Vazgeç</button>
+          <button class="btn-primary" type="submit" style="flex:0 0 auto">Kaydet</button>
+        </div>
+      </form>`;
+    document.body.appendChild(dialog);
+    const input = dialog.querySelector("input");
+    let result = null;
+    dialog.querySelector("form").addEventListener("submit", () => { result = input.value; });
+    dialog.querySelector("[data-cancel]").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => { dialog.remove(); resolve(result); });
+    dialog.showModal();
+    input.focus();
   });
-
-  document.querySelectorAll("[data-logout]").forEach((btn) =>
-    btn.addEventListener("click", () => { setToken(null); location.reload(); })
-  );
-
-  // Daha önce giriş yapılmışsa token hâlâ geçerli mi kontrol et.
-  if (getToken()) {
-    try {
-      accept(await api("GET", "/api/auth/me", undefined, { auth: true }));
-      return;
-    } catch {
-      setToken(null);
-    }
-  }
-  showLogin();
 }
 
 // Token süresi dolarsa (401) giriş ekranına dön.

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <!-- İlk kurulum: sunucuda hiç hesap yokken gösterilir -->
+  <section id="setup" class="login card hidden">
+    <h1>İlk kurulum</h1>
+    <p class="muted">Yönetici hesabını burada kendiniz açın. Parolayı yalnızca siz bilirsiniz.</p>
+    <p class="error" id="setup-disabled"></p>
+    <form>
+      <div class="field"><label for="s-code">Kurulum kodu</label>
+        <input id="s-code" name="setup_code" type="password" autocomplete="off" required>
+        <div class="muted small">Sunucuda KAFE_SETUP_CODE olarak belirlediğiniz kod.</div></div>
+      <div class="field"><label for="s-user">Yönetici kullanıcı adı</label>
+        <input id="s-user" name="username" autocomplete="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+"></div>
+      <div class="field"><label for="s-pass">Parola (en az 8 karakter)</label>
+        <input id="s-pass" name="password" type="password" autocomplete="new-password" required minlength="8"></div>
+      <div class="field"><label for="s-pass2">Parola (tekrar)</label>
+        <input id="s-pass2" name="password2" type="password" autocomplete="new-password" required minlength="8"></div>
+      <p class="error"></p>
+      <button class="btn-primary btn-block" type="submit">Hesabı aç</button>
+    </form>
+  </section>
+
+  <section id="login" class="login card hidden">
+    <h1>Personel girişi</h1>
+    <form>
+      <div class="field"><label for="u">Kullanıcı adı</label><input id="u" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="p">Parola</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
+      <p class="error"></p>
+      <button class="btn-primary btn-block" type="submit">Giriş yap</button>
+    </form>
+  </section>
+
+  <div id="app" class="hidden">
+    <header class="topbar no-print">
+      <div><h1>Panel</h1><div class="sub" id="who"></div></div>
+      <div class="row" style="flex:0 0 auto">
+        <button class="btn-ghost btn-sm" id="sound">🔔 Ses açık</button>
+        <button class="btn-ghost btn-sm" data-logout>Çıkış</button>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <nav class="tabs no-print">
+        <button class="tab" data-tab="board">Mutfak ve servis <span class="count hidden" id="board-count"></span></button>
+        <button class="tab admin-only" data-tab="report">Günlük rapor</button>
+        <button class="tab admin-only" data-tab="orders">Sipariş geçmişi</button>
+        <button class="tab admin-only" data-tab="items">Ürünler</button>
+        <button class="tab admin-only" data-tab="categories">Kategoriler</button>
+        <button class="tab admin-only" data-tab="tables">Masalar ve QR</button>
+        <button class="tab admin-only" data-tab="users">Personel</button>
+        <button class="tab" data-tab="account">Hesabım</button>
+      </nav>
+
+      <!-- Mutfak ve servis -->
+      <section data-panel="board">
+        <div class="sub muted" id="last-update"></div>
+        <div class="requests" id="requests"></div>
+        <div class="board">
+          <section class="col"><h2>Yeni <span id="c-received"></span></h2><div id="received"></div></section>
+          <section class="col"><h2>Hazırlanıyor <span id="c-preparing"></span></h2><div id="preparing"></div></section>
+          <section class="col"><h2>Hazır <span id="c-ready"></span></h2><div id="ready"></div></section>
+          <section class="col"><h2>Ödeme bekliyor <span id="c-served"></span></h2><div id="served"></div></section>
+        </div>
+      </section>
+
+      <!-- Rapor -->
+      <section data-panel="report" class="hidden">
+        <div class="row no-print" style="max-width:360px;margin-bottom:12px">
+          <div><label for="report-day">Gün</label><input type="date" id="report-day"></div>
+          <button id="report-refresh" style="flex:0 0 auto">Göster</button>
+        </div>
+        <div class="kpis" id="kpis"></div>
+        <div class="row" style="align-items:start">
+          <div class="card"><h3>En çok satanlar</h3><div id="top-items"></div></div>
+          <div class="card"><h3>Saatlik satış</h3><div class="bars" id="hourly"></div></div>
+        </div>
+      </section>
+
+      <!-- Sipariş geçmişi -->
+      <section data-panel="orders" class="hidden">
+        <div class="row" style="max-width:520px;margin-bottom:12px">
+          <div><label for="orders-day">Gün</label><input type="date" id="orders-day"></div>
+          <div><label for="orders-status">Durum</label>
+            <select id="orders-status">
+              <option value="">Tümü</option>
+              <option value="received">Alındı</option>
+              <option value="preparing">Hazırlanıyor</option>
+              <option value="ready">Hazır</option>
+              <option value="served">Servis edildi</option>
+              <option value="paid">Ödendi</option>
+              <option value="cancelled">İptal edildi</option>
+            </select>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow-x:auto">
+          <table class="data">
+            <thead><tr><th>No</th><th>Saat</th><th>Masa</th><th>Ürünler</th><th>Durum</th><th class="num">Tutar</th></tr></thead>
+            <tbody id="orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Ürünler -->
+      <section data-panel="items" class="hidden">
+        <form class="card" id="item-form">
+          <h3 id="item-form-title">Yeni ürün</h3>
+          <input type="hidden" name="id">
+          <div class="row">
+            <div><label>Ad</label><input name="name" required maxlength="80"></div>
+            <div><label>Kategori</label><select name="category_id" required></select></div>
+            <div><label>Fiyat (₺)</label><input name="price" required inputmode="decimal" placeholder="120,00"></div>
+          </div>
+          <div class="field section-gap"><label>Açıklama</label><input name="description" maxlength="300"></div>
+          <p class="error" id="item-error"></p>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn-primary" type="submit" style="flex:0 0 auto">Kaydet</button>
+            <button type="button" id="item-cancel" class="hidden" style="flex:0 0 auto">Vazgeç</button>
+          </div>
+        </form>
+        <div class="card section-gap" style="padding:0;overflow-x:auto">
+          <table class="data">
+            <thead><tr><th>Ürün</th><th>Kategori</th><th class="num">Fiyat</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="items-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Kategoriler -->
+      <section data-panel="categories" class="hidden">
+        <form class="card row" id="category-form">
+          <div><label>Yeni kategori adı</label><input name="name" required maxlength="60"></div>
+          <div style="flex:0 0 110px"><label>Sıra</label><input name="sort_order" type="number" value="0"></div>
+          <button class="btn-primary" type="submit" style="flex:0 0 auto">Ekle</button>
+        </form>
+        <div class="card section-gap" style="padding:0">
+          <table class="data">
+            <thead><tr><th>Kategori</th><th class="num">Sıra</th><th class="num">Ürün sayısı</th><th></th></tr></thead>
+            <tbody id="categories-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Masalar -->
+      <section data-panel="tables" class="hidden">
+        <form class="card row no-print" id="table-form">
+          <div><label>Yeni masa adı</label><input name="name" required maxlength="40" placeholder="Masa 7, Bahçe 2…"></div>
+          <button class="btn-primary" type="submit" style="flex:0 0 auto">Ekle</button>
+          <button type="button" id="print-qr" style="flex:0 0 auto">QR kodları yazdır</button>
+        </form>
+        <div class="grid-cards section-gap print-area" id="tables-grid"></div>
+      </section>
+
+      <!-- Personel -->
+      <section data-panel="users" class="hidden">
+        <form class="card row" id="user-form">
+          <div><label>Kullanıcı adı</label><input name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+"></div>
+          <div><label>Parola (en az 8)</label><input name="password" type="password" required minlength="8" autocomplete="new-password"></div>
+          <div><label>Rol</label>
+            <select name="role"><option value="staff">Personel</option><option value="admin">Yönetici</option></select>
+          </div>
+          <button class="btn-primary" type="submit" style="flex:0 0 auto">Ekle</button>
+        </form>
+        <p class="error" id="user-error"></p>
+        <div class="card" style="padding:0">
+          <table class="data">
+            <thead><tr><th>Kullanıcı</th><th>Rol</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Hesabım -->
+      <section data-panel="account" class="hidden">
+        <form class="card" id="password-form" style="max-width:420px">
+          <h3>Parolamı değiştir</h3>
+          <div class="field"><label for="pw-current">Mevcut parola</label>
+            <input id="pw-current" name="current" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label for="pw-new">Yeni parola (en az 8 karakter)</label>
+            <input id="pw-new" name="new" type="password" autocomplete="new-password" required minlength="8"></div>
+          <div class="field"><label for="pw-new2">Yeni parola (tekrar)</label>
+            <input id="pw-new2" name="new2" type="password" autocomplete="new-password" required minlength="8"></div>
+          <p class="error" id="password-error"></p>
+          <button class="btn-primary" type="submit">Parolayı değiştir</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/board.js"></script>
+  <script src="/js/manage.js"></script>
+  <script src="/js/panel.js"></script>
+</body>
+</html>

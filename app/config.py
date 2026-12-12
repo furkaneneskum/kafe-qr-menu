@@ -29,6 +29,8 @@ class Settings:
     password_iterations: int
     env: str = "development"
     upload_dir: str = "uploads"
+    # Canlıda ilk yönetici hesabını açarken sorulan kod (yalnızca hesap yokken kullanılır).
+    setup_code: str = ""
 
     @property
     def is_production(self) -> bool:
@@ -48,6 +50,7 @@ def load_settings() -> Settings:
         timezone=os.environ.get("KAFE_TIMEZONE", "Europe/Nicosia"),
         public_base_url=os.environ.get("KAFE_PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/"),
         password_iterations=int(os.environ.get("KAFE_PASSWORD_ITERATIONS", "240000")),
+        setup_code=os.environ.get("KAFE_SETUP_CODE", ""),
     )
     if settings.is_production:
         check_production(settings)

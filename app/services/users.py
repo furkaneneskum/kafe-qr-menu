@@ -34,6 +34,30 @@ def create_user(conn: sqlite3.Connection, username: str, password: str, role: st
     return get_user(conn, cur.lastrowid)
 
 
+def count_users(conn: sqlite3.Connection) -> int:
+    return conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+
+
+def create_first_admin(conn: sqlite3.Connection, username: str, password: str,
+                       iterations: int) -> dict:
+    """Hiç hesap yokken ilk yöneticiyi açar.
+
+    "Hesap var mı?" kontrolü ve ekleme TEK SQL komutunda yapılır. İki kişi aynı
+    anda kurulum yapmaya kalksa bile yalnızca biri başarılı olur.
+    """
+    username = username.strip().lower()
+    if len(password) < 8:
+        raise BusinessRuleError("Parola en az 8 karakter olmalı.")
+    cur = conn.execute(
+        "INSERT INTO users (username, password_hash, role, created_at) "
+        "SELECT ?, ?, 'admin', ? WHERE NOT EXISTS (SELECT 1 FROM users)",
+        (username, hash_password(password, iterations), to_db_time(utc_now())),
+    )
+    if cur.rowcount == 0:
+        raise ConflictError("Kurulum zaten yapılmış.")
+    return get_user(conn, cur.lastrowid)
+
+
 def get_user(conn: sqlite3.Connection, user_id: int) -> dict:
     row = conn.execute("SELECT * FROM users WHERE id = ?", (user_id,)).fetchone()
     if row is None:

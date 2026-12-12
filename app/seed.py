@@ -4,9 +4,11 @@
 Sadece veritabanı BOŞSA veri ekler; mevcut veriyi bozmaz. Bu yüzden canlıda
 her açılışta güvenle çalıştırılabilir.
 
-Canlıda (KAFE_ENV=production) parolalar KAFE_ADMIN_PASSWORD ve
-KAFE_STAFF_PASSWORD ortam değişkenlerinden gelmek ZORUNDA; demo parolalar
-kullanılmaz ve ekrana yazdırılmaz.
+Canlıda (KAFE_ENV=production) demo parolalar kullanılmaz. İlk yönetici hesabı
+iki yoldan biriyle açılır:
+  1) Önerilen: KAFE_SETUP_CODE ayarla, panelde "İlk kurulum" formunu doldur.
+     Parolayı sen tarayıcıda yazarsın; hiçbir yere kaydedilmez, sunucu da görmez.
+  2) KAFE_ADMIN_PASSWORD ve KAFE_STAFF_PASSWORD ile hesapları açılışta oluştur.
 """
 
 import os
@@ -45,25 +47,25 @@ DEMO_MENU = {
 def maybe_reset_passwords(conn, iterations: int) -> None:
     """Parolasını unutan için TEK SEFERLİK kurtarma yolu.
 
-    KAFE_RESET_ADMIN_PASSWORD (ve/veya KAFE_RESET_STAFF_PASSWORD) tanımlıysa
-    ilgili kullanıcının parolası açılışta o değerle değiştirilir. İş bitince
-    değişken silinmeli; yoksa her açılışta parola yeniden yazılır.
+    KAFE_RESET_USER (kullanıcı adı) ve KAFE_RESET_PASSWORD (yeni parola)
+    birlikte tanımlıysa o kullanıcının parolası açılışta değiştirilir. İş bitince
+    iki değişken de silinmeli; yoksa her açılışta parola yeniden yazılır.
     Parolayı değişkene yalnızca sahibi yazar; kod onu ekrana basmaz.
     """
-    for var, username in (("KAFE_RESET_ADMIN_PASSWORD", "admin"),
-                          ("KAFE_RESET_STAFF_PASSWORD", "mutfak")):
-        new_pw = os.environ.get(var, "")
-        if not new_pw:
-            continue
-        if len(new_pw) < 10:
-            raise ConfigError(f"{var} en az 10 karakter olmalı.")
-        row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
-        if row is None:
-            print(f"{username} kullanıcısı bulunamadı, parola değiştirilmedi.")
-            continue
-        users.set_password(conn, row["id"], new_pw, iterations)
-        conn.commit()
-        print(f"{username} parolası {var} ile sıfırlandı. Bu değişkeni şimdi silin.")
+    username = os.environ.get("KAFE_RESET_USER", "").strip().lower()
+    new_pw = os.environ.get("KAFE_RESET_PASSWORD", "")
+    if not username and not new_pw:
+        return
+    if not username or len(new_pw) < 10:
+        raise ConfigError("Sıfırlama için KAFE_RESET_USER ve en az 10 karakterlik "
+                          "KAFE_RESET_PASSWORD birlikte verilmeli.")
+    row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+    if row is None:
+        print(f"'{username}' kullanıcısı bulunamadı, parola değiştirilmedi.")
+        return
+    users.set_password(conn, row["id"], new_pw, iterations)
+    conn.commit()
+    print(f"'{username}' parolası sıfırlandı. KAFE_RESET_USER ve KAFE_RESET_PASSWORD değişkenlerini şimdi silin.")
 
 
 def seed() -> None:
@@ -72,21 +74,38 @@ def seed() -> None:
     init_db(conn)
     maybe_reset_passwords(conn, settings.password_iterations)
 
-    if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
-        print("İlk kurulum daha önce yapılmış, veri eklenmedi.")
-        return
+    no_users = users.count_users(conn) == 0
+    no_menu = conn.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == 0
+    # Demo menüyü yalnızca gerçekten İLK açılışta (ne hesap ne menü varken) ekleriz.
+    # Hesap varsa kafe sahibi menüyü kendi düzenlemiştir; boşaltsa bile geri gelmez.
+    first_run = no_users and no_menu
 
-    if settings.is_production:
+    admin_pw = staff_pw = None
+    if no_users:
         admin_pw = os.environ.get("KAFE_ADMIN_PASSWORD", "")
         staff_pw = os.environ.get("KAFE_STAFF_PASSWORD", "")
-        if len(admin_pw) < 10 or len(staff_pw) < 10:
-            raise ConfigError("Canlıda KAFE_ADMIN_PASSWORD ve KAFE_STAFF_PASSWORD "
-                              "en az 10 karakter olarak ayarlanmalı.")
-    else:
-        admin_pw = os.environ.get("KAFE_ADMIN_PASSWORD", "admin12345")
-        staff_pw = os.environ.get("KAFE_STAFF_PASSWORD", "mutfak12345")
-    users.create_user(conn, "admin", admin_pw, "admin", settings.password_iterations)
-    users.create_user(conn, "mutfak", staff_pw, "staff", settings.password_iterations)
+        if settings.is_production:
+            # Canlıda parola vermek isteğe bağlı: vermezsen ilk yönetici hesabını
+            # panelde "İlk kurulum" ekranından, KAFE_SETUP_CODE ile kendin açarsın.
+            if admin_pw or staff_pw:
+                if len(admin_pw) < 10 or len(staff_pw) < 10:
+                    raise ConfigError("KAFE_ADMIN_PASSWORD ve KAFE_STAFF_PASSWORD birlikte, "
+                                      "en az 10 karakter olarak verilmeli.")
+            elif len(settings.setup_code) < 8:
+                raise ConfigError("Hesap yok: ya KAFE_SETUP_CODE (en az 8 karakter) "
+                                  "ya da KAFE_ADMIN_PASSWORD ile KAFE_STAFF_PASSWORD ayarlanmalı.")
+        else:
+            admin_pw = admin_pw or "admin12345"
+            staff_pw = staff_pw or "mutfak12345"
+        if admin_pw:
+            users.create_user(conn, "admin", admin_pw, "admin", settings.password_iterations)
+            users.create_user(conn, "mutfak", staff_pw, "staff", settings.password_iterations)
+            conn.commit()
+
+    if not first_run:
+        print("İlk kurulum verisi daha önce eklenmiş." if not no_users else
+              "Hesap yok: panelden (/panel.html) ilk yönetici hesabını açın.")
+        return
 
     for order, (cat_name, items) in enumerate(DEMO_MENU.items(), start=1):
         cat = menu.create_category(conn, cat_name, order)
@@ -100,7 +119,9 @@ def seed() -> None:
     conn.commit()
 
     print("İlk kurulum verisi eklendi.\n")
-    if settings.is_production:
+    if not admin_pw:
+        print("  Hesap yok: /panel.html adresinde ilk yönetici hesabını kurulum koduyla açın.\n")
+    elif settings.is_production:
         print("  Hesaplar: admin ve mutfak (parolalar ortam değişkenlerinde)\n")
     else:
         print(f"  Yönetici : admin / {admin_pw}")

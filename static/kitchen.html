@@ -2,48 +2,8 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mutfak Ekranı</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/css/style.css">
+  <title>Panel'e yönlendiriliyor…</title>
+  <meta http-equiv="refresh" content="0; url=/panel.html">
 </head>
-<body>
-  <section id="login" class="login card hidden">
-    <h1>Personel girişi</h1>
-    <p class="muted">Mutfak ve servis ekranı</p>
-    <form>
-      <div class="field"><label for="u">Kullanıcı adı</label><input id="u" name="username" autocomplete="username" required></div>
-      <div class="field"><label for="p">Parola</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
-      <p class="error"></p>
-      <button class="btn-primary btn-block" type="submit">Giriş yap</button>
-    </form>
-  </section>
-
-  <div id="app" class="hidden">
-    <header class="topbar">
-      <div>
-        <h1>Mutfak ve Servis</h1>
-        <div class="sub" id="last-update"></div>
-      </div>
-      <div class="row" style="flex:0 0 auto">
-        <span id="who" class="sub"></span>
-        <button class="btn-ghost btn-sm" id="sound">🔔 Ses açık</button>
-        <button class="btn-ghost btn-sm" data-logout>Çıkış</button>
-      </div>
-    </header>
-
-    <main class="wrap">
-      <div class="requests" id="requests"></div>
-      <div class="board">
-        <section class="col"><h2>Yeni <span id="c-received"></span></h2><div id="received"></div></section>
-        <section class="col"><h2>Hazırlanıyor <span id="c-preparing"></span></h2><div id="preparing"></div></section>
-        <section class="col"><h2>Hazır <span id="c-ready"></span></h2><div id="ready"></div></section>
-        <section class="col"><h2>Ödeme bekliyor <span id="c-served"></span></h2><div id="served"></div></section>
-      </div>
-    </main>
-  </div>
-
-  <script src="/js/common.js"></script>
-  <script src="/js/kitchen.js"></script>
-</body>
+<body><p>Bu sayfa taşındı: <a href="/panel.html">panele git</a>.</p></body>
 </html>

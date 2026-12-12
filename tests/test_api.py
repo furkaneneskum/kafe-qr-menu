@@ -267,7 +267,7 @@ def test_order_history_and_daily_report(client):
 
 
 def test_static_pages_are_served(client):
-    for page in ("/", "/menu.html", "/kitchen.html", "/admin.html", "/js/common.js", "/css/style.css"):
+    for page in ("/", "/menu.html", "/panel.html", "/kitchen.html", "/admin.html", "/js/common.js", "/js/panel.js", "/css/style.css"):
         assert client.get(page).status_code == 200, page
     assert client.get("/api/health").json() == {"status": "ok"}
 
@@ -332,3 +332,85 @@ def test_deleting_item_deletes_its_photo(client):
                        headers=admin).json()["image"]
     client.delete(f"/api/admin/items/{client.item_id}", headers=admin)
     assert not (client.upload_dir / image.split("/")[-1]).exists()
+
+
+# --- İlk kurulum ve kendi parolasını değiştirme ------------------------------------
+
+@pytest.fixture
+def fresh(tmp_path):
+    """Hiç hesabı olmayan, kurulum kodu ayarlı yeni bir sunucu."""
+    settings = Settings(
+        cafe_name="Test Kafe", db_path=str(tmp_path / "fresh.db"),
+        secret_key="test-anahtari-en-az-otuz-iki-bayt-uzunlukta", token_minutes=5,
+        timezone="Europe/Nicosia", public_base_url="http://test",
+        password_iterations=FAST_ITERATIONS, upload_dir=str(tmp_path / "uploads"),
+        setup_code="kurulum-kodu-123",
+    )
+    with TestClient(create_app(settings)) as c:
+        yield c
+
+
+SETUP = {"setup_code": "kurulum-kodu-123", "username": "Sahip", "password": "benim-parolam-1"}
+
+
+def test_setup_creates_first_admin_once(fresh):
+    assert fresh.get("/api/auth/setup").json() == {"needed": True, "enabled": True}
+    r = fresh.post("/api/auth/setup", json=SETUP)
+    assert r.status_code == 200
+    assert r.json()["user"]["role"] == "admin"
+    assert r.json()["user"]["username"] == "sahip"          # küçük harfe çevrilir
+    headers = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert fresh.get("/api/admin/users", headers=headers).status_code == 200
+    # Kurulum bir kez yapılır; ikincisi (doğru kodla bile) reddedilir.
+    assert fresh.get("/api/auth/setup").json()["needed"] is False
+    assert fresh.post("/api/auth/setup", json={**SETUP, "username": "baska"}).status_code == 409
+    login(fresh, "sahip", "benim-parolam-1")
+
+
+def test_setup_rejects_wrong_code_and_weak_input(fresh):
+    assert fresh.post("/api/auth/setup", json={**SETUP, "setup_code": "yanlis-kod"}).status_code == 403
+    assert fresh.post("/api/auth/setup", json={**SETUP, "password": "kisa"}).status_code == 422
+    assert fresh.post("/api/auth/setup", json={**SETUP, "username": "a b"}).status_code == 422
+    assert fresh.get("/api/auth/setup").json()["needed"] is True   # hiçbiri hesap açmadı
+
+
+def test_setup_wrong_code_is_rate_limited(fresh):
+    for _ in range(5):
+        assert fresh.post("/api/auth/setup", json={**SETUP, "setup_code": "yanlis"}).status_code == 403
+    assert fresh.post("/api/auth/setup", json=SETUP).status_code == 429
+
+
+def test_setup_disabled_without_code(tmp_path):
+    settings = Settings(
+        cafe_name="K", db_path=str(tmp_path / "x.db"),
+        secret_key="test-anahtari-en-az-otuz-iki-bayt-uzunlukta", token_minutes=5,
+        timezone="Europe/Nicosia", public_base_url="http://test",
+        password_iterations=FAST_ITERATIONS, upload_dir=str(tmp_path / "up"),
+    )
+    with TestClient(create_app(settings)) as c:
+        assert c.get("/api/auth/setup").json() == {"needed": True, "enabled": False}
+        assert c.post("/api/auth/setup", json={**SETUP, "setup_code": "x" * 12}).status_code == 403
+
+
+def test_user_changes_own_password(client):
+    staff = login(client, "mutfak", "mutfak12345")
+    body = {"current_password": "mutfak12345", "new_password": "yeni-mutfak-parola"}
+    assert client.post("/api/auth/password", json=body).status_code == 401   # giriş şart
+    assert client.post("/api/auth/password", json=body, headers=staff).status_code == 200
+    bad = client.post("/api/auth/login", json={"username": "mutfak", "password": "mutfak12345"})
+    assert bad.status_code == 401                                            # eskisi geçmez
+    login(client, "mutfak", "yeni-mutfak-parola")
+
+
+def test_change_password_checks_current_and_new(client):
+    staff = login(client, "mutfak", "mutfak12345")
+    r = client.post("/api/auth/password", headers=staff,
+                    json={"current_password": "yanlis-parola", "new_password": "yeni-mutfak-parola"})
+    assert r.status_code == 400
+    r = client.post("/api/auth/password", headers=staff,
+                    json={"current_password": "mutfak12345", "new_password": "mutfak12345"})
+    assert r.status_code == 400
+    r = client.post("/api/auth/password", headers=staff,
+                    json={"current_password": "mutfak12345", "new_password": "kisa"})
+    assert r.status_code == 422
+    login(client, "mutfak", "mutfak12345")   # hiçbiri parolayı değiştirmedi

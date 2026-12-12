@@ -1,4 +1,5 @@
-// Mutfak ve servis ekranı: aktif siparişleri sütunlarda gösterir.
+// Mutfak ve servis sekmesi: aktif siparişleri sütunlarda gösterir.
+// Panel açıkken başka sekmede olunsa da arka planda yenilenir ve yeni siparişte ses çalar.
 
 const COLUMNS = ["received", "preparing", "ready", "served"];
 
@@ -16,8 +17,6 @@ let timer = null;
 let knownIds = null;        // daha önce görülen sipariş ve çağrılar (ilk yüklemede null)
 let soundOn = true;
 
-const $ = (id) => document.getElementById(id);
-
 async function refresh() {
   try {
     const query = COLUMNS.map((s) => `status=${s}`).join("&");
@@ -29,7 +28,10 @@ async function refresh() {
     renderOrders(orders);
     renderRequests(requests);
     const waiting = orders.filter((o) => o.status === "received").length;
-    document.title = waiting ? `(${waiting}) Mutfak` : "Mutfak";
+    document.title = waiting ? `(${waiting}) Panel` : "Panel";
+    const badge = $("board-count");
+    badge.textContent = waiting;
+    badge.classList.toggle("hidden", waiting === 0);
     $("last-update").textContent = "Son güncelleme: " + new Date().toLocaleTimeString("tr-TR");
     $("last-update").classList.remove("offline");
   } catch (err) {
@@ -133,14 +135,14 @@ document.addEventListener("click", async (event) => {
   }
 });
 
-setupLogin({
-  loginEl: $("login"),
-  appEl: $("app"),
-  requiredRole: "staff",
-  onReady(user) {
-    $("who").textContent = user.username;
-    refresh();
-    clearInterval(timer);
-    timer = setInterval(refresh, 5000);
-  },
-});
+// Panel giriş yapılınca başlatır, çıkışta durdurur.
+function startBoard() {
+  refresh();
+  clearInterval(timer);
+  timer = setInterval(refresh, 5000);
+}
+function stopBoard() {
+  clearInterval(timer);
+  timer = null;
+  knownIds = null;
+}

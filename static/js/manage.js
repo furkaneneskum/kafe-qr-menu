@@ -1,6 +1,5 @@
-// Yönetim paneli.
+// Yönetim sekmeleri (yalnızca yönetici): rapor, geçmiş, ürünler, kategoriler, masalar, personel.
 
-const $ = (id) => document.getElementById(id);
 const admin = (method, path, body) => api(method, `/api/admin${path}`, body, { auth: true });
 
 let categories = [];
@@ -17,7 +16,8 @@ async function safely(fn) {
 
 // --- Sekmeler ------------------------------------------------------------------
 
-const loaders = {
+// Panel (panel.js) sekme açılınca ilgili fonksiyonu bu tablodan çağırır.
+const manageLoaders = {
   report: loadReport,
   orders: loadOrders,
   items: loadItems,
@@ -25,16 +25,6 @@ const loaders = {
   tables: loadTables,
   users: loadUsers,
 };
-
-document.querySelectorAll("[data-tab]").forEach((tab) => {
-  tab.addEventListener("click", () => showTab(tab.dataset.tab));
-});
-
-function showTab(name) {
-  document.querySelectorAll("[data-tab]").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
-  document.querySelectorAll("[data-panel]").forEach((p) => p.classList.toggle("hidden", p.dataset.panel !== name));
-  safely(loaders[name]);
-}
 
 // --- Rapor ---------------------------------------------------------------------
 
@@ -357,9 +347,9 @@ document.addEventListener("click", (event) => {
       await loadTables();
     });
   } else if (d.passwordUser) {
-    const password = prompt(`${d.name} için yeni parola (en az 8 karakter):`);
-    if (!password) return;
     safely(async () => {
+      const password = await askPassword(`${d.name} için yeni parola`);
+      if (!password) return;
       await admin("PATCH", `/users/${d.passwordUser}`, { password });
       toast("Parola değiştirildi.");
     });
@@ -369,15 +359,4 @@ document.addEventListener("click", (event) => {
       await loadUsers();
     });
   }
-});
-
-setupLogin({
-  loginEl: $("login"),
-  appEl: $("app"),
-  requiredRole: "admin",
-  onReady(user) {
-    currentUser = user;
-    $("who").textContent = `Hoş geldiniz, ${user.username}`;
-    showTab("report");
-  },
 });
