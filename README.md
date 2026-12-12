@@ -116,6 +116,27 @@ Procfile, railway.json  Sunucuda başlatma komutu
 - **Güvenli dosya yükleme:** Fotoğrafın türü dosya adından değil içeriğinin ilk baytlarından anlaşılır; SVG/HTML gibi kod çalıştırabilen dosyalar kabul edilmez, dosyalar rastgele adla kaydedilir.
 - **XSS koruması:** Müşteriden ve yöneticiden gelen tüm metinler ekrana basılmadan önce kaçırılır (`esc()`).
 
+## Fotoğraflar
+
+Canlı demodaki ürün fotoğrafları [Unsplash](https://unsplash.com) üzerinden, ücretsiz [Unsplash Lisansı](https://unsplash.com/license) ile kullanılmıştır. Fotoğraflar repoda değil, yönetim panelinden yüklenerek sunucunun kalıcı diskinde durur. Repodaki `static/img/demo` görselleri projeye özel çizimlerdir.
+
+| Ürün | Fotoğraf |
+|---|---|
+| Türk Kahvesi | [Amanuel Kebede](https://unsplash.com/photos/pouring-coffee-from-a-traditional-jug-into-a-cup-v-NdnkoKEQs) |
+| Filtre Kahve | [Behnam Norouzi](https://unsplash.com/photos/a-cup-of-coffee-sitting-on-top-of-a-coaster-R7wgD_g8zpU) |
+| Latte | [tabitha turner](https://unsplash.com/photos/white-ceramic-cup-with-saucer-on-brown-wooden-table-3n3mPoGko8g) |
+| Cappuccino | [Haberdoedas](https://unsplash.com/photos/a-white-cup-of-latte-with-latte-art-yVwtB6uOBRI) |
+| Çay | [Atiyeh Fathi](https://unsplash.com/photos/a-glass-of-tea-on-a-saucer-zaqre_FfxZQ) |
+| Ev Yapımı Limonata | [Laura Chouette](https://unsplash.com/photos/clear-drinking-glass-with-lemon-juice-g6eL7BIWiik) |
+| Iced Latte | [Hannah Reid](https://unsplash.com/photos/iced-coffee-with-cinnamon-and-ice-cubes-LPDn9x-F6GM) |
+| Ayran | [Mario Raj](https://unsplash.com/photos/milk-in-clear-drinking-glass-with-green-leaves-and-white-cream-0sz-sfC_ekc) |
+| Hellimli Tost | [jack shingai](https://unsplash.com/photos/sandwich-with-vegetable-on-brown-wooden-table-hdhWH1xoYwM) |
+| Kaşarlı Tost | [Asnim Ansari](https://unsplash.com/photos/two-slices-of-sandwich-on-brown-container-SqYmTDQYMjo) |
+| Kahvaltı Tabağı | [Igor Sporynin](https://unsplash.com/photos/a-bowl-filled-with-different-types-of-food-on-a-table-64zZ_h_HCTs) |
+| San Sebastian Cheesecake | [Luna Hu](https://unsplash.com/photos/a-cheesecake-on-a-wooden-cutting-board-with-a-knife-Qv86wgHErmc) |
+| Sufle | [Max Griss](https://unsplash.com/photos/chocolate-cake-on-white-ceramic-plate-Pzjez86SsvQ) |
+| Brownie | [Junel Mujar](https://unsplash.com/photos/chocolate-cake-with-white-ice-cream-on-white-ceramic-plate-Wq0tcKzIa0M) |
+
 ## Geliştirme fikirleri
 
 - Polling yerine WebSocket ile anlık güncelleme
