@@ -12,6 +12,7 @@ kullanılmaz ve ekrana yazdırılmaz.
 import os
 
 from app.config import ConfigError, load_settings
+from app.demo_images import DEMO_IMAGES
 from app.database import connect, init_db
 from app.services import menu, tables, users
 
@@ -65,7 +66,10 @@ def seed() -> None:
     for order, (cat_name, items) in enumerate(DEMO_MENU.items(), start=1):
         cat = menu.create_category(conn, cat_name, order)
         for i, (name, desc, price) in enumerate(items):
-            menu.create_item(conn, cat["id"], name, price, desc, sort_order=i)
+            item = menu.create_item(conn, cat["id"], name, price, desc, sort_order=i)
+            if name in DEMO_IMAGES:
+                conn.execute("UPDATE menu_items SET image = ? WHERE id = ?",
+                             (DEMO_IMAGES[name], item["id"]))
 
     created = [tables.create_table(conn, f"Masa {n}") for n in range(1, 7)]
     conn.commit()

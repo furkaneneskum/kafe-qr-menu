@@ -58,6 +58,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(staff.router)
     app.include_router(admin.router)
 
+    # Yüklenen ürün fotoğrafları (kalıcı diskte).
+    upload_dir = Path(settings.upload_dir)
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    app.mount("/uploads", StaticFiles(directory=upload_dir), name="uploads")
+
     # Arayüz dosyaları (HTML/CSS/JS). En sona eklenir: önce API yolları eşleşsin.
     app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
     return app

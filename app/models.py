@@ -60,6 +60,11 @@ class MenuItemUpdate(BaseModel):
     sort_order: int | None = None
 
 
+class ImageUpload(BaseModel):
+    # Tarayıcının ürettiği "data:image/jpeg;base64,..." metni (~2 MB'a kadar).
+    data_url: str = Field(min_length=20, max_length=2_800_000)
+
+
 # --- Masalar -------------------------------------------------------------------
 
 class TableIn(BaseModel):

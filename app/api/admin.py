@@ -6,16 +6,17 @@ blok hatasız biterse kaydedilir (commit), hata olursa geri alınır (rollback).
 
 import sqlite3
 from datetime import date
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, Response, status
 
 from app.api.deps import get_db, get_settings, require_admin
 from app.config import Settings
 from app.errors import BusinessRuleError
-from app.models import (CategoryIn, CategoryUpdate, MenuItemIn, MenuItemUpdate, TableIn,
-                        TableUpdate, UserCreate, UserUpdate)
+from app.models import (CategoryIn, CategoryUpdate, ImageUpload, MenuItemIn, MenuItemUpdate,
+                        TableIn, TableUpdate, UserCreate, UserUpdate)
 from app.qrcode_svg import qr_svg
-from app.services import menu, orders, reports, tables, users
+from app.services import images, menu, orders, reports, tables, users
 
 router = APIRouter(prefix="/api/admin", tags=["Yönetim"], dependencies=[Depends(require_admin)])
 
@@ -69,10 +70,26 @@ def update_item(item_id: int, body: MenuItemUpdate, conn: sqlite3.Connection = D
 
 
 @router.delete("/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_item(item_id: int, conn: sqlite3.Connection = Depends(get_db)):
+def delete_item(item_id: int, conn: sqlite3.Connection = Depends(get_db),
+                settings: Settings = Depends(get_settings)):
     with conn:
-        menu.delete_item(conn, item_id)
+        image = menu.delete_item(conn, item_id)
+    images.delete_image_file(image, Path(settings.upload_dir))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.put("/items/{item_id}/image")
+def upload_item_image(item_id: int, body: ImageUpload, conn: sqlite3.Connection = Depends(get_db),
+                      settings: Settings = Depends(get_settings)):
+    with conn:
+        return images.save_item_image(conn, item_id, body.data_url, Path(settings.upload_dir))
+
+
+@router.delete("/items/{item_id}/image")
+def remove_item_image(item_id: int, conn: sqlite3.Connection = Depends(get_db),
+                      settings: Settings = Depends(get_settings)):
+    with conn:
+        return images.remove_item_image(conn, item_id, Path(settings.upload_dir))
 
 
 # --- Masalar -------------------------------------------------------------------

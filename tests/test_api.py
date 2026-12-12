@@ -28,6 +28,7 @@ def client(tmp_path):
         timezone="Europe/Nicosia",
         public_base_url="http://test",
         password_iterations=FAST_ITERATIONS,
+        upload_dir=str(tmp_path / "uploads"),
     )
     app = create_app(settings)
     with TestClient(app) as c:  # "with" lifespan'i (tablo oluşturma) çalıştırır
@@ -43,6 +44,7 @@ def client(tmp_path):
         c.category_id = cat["id"]
         c.table_id = table["id"]
         c.token = table["qr_token"]
+        c.upload_dir = tmp_path / "uploads"
         yield c
 
 
@@ -277,3 +279,56 @@ def test_too_many_failed_logins_are_blocked(client):
     r = client.post("/api/auth/login", json={"username": "admin", "password": "admin12345"})
     assert r.status_code == 429  # doğru parola bile bir süre kabul edilmez
     login(client, "mutfak", "mutfak12345")  # diğer hesaplar etkilenmez
+
+
+# --- Ürün fotoğrafları -------------------------------------------------------------
+
+PNG_1PX = ("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8"
+           "z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")
+
+
+def test_item_photo_upload_replace_and_remove(client):
+    admin = login(client, "admin", "admin12345")
+    url = f"/api/admin/items/{client.item_id}/image"
+
+    first = client.put(url, json={"data_url": PNG_1PX}, headers=admin)
+    assert first.status_code == 200, first.text
+    image = first.json()["image"]
+    assert image.startswith("/uploads/") and image.endswith(".png")
+    served = client.get(image)
+    assert served.status_code == 200 and served.content.startswith(b"\x89PNG")
+
+    # Müşteri menüsünde de görünür
+    menu_json = client.get(f"/api/public/tables/{client.token}/menu").json()
+    assert menu_json["categories"][0]["items"][0]["image"] == image
+
+    # Yeni fotoğraf eskisinin yerini alır, eski dosya silinir
+    second = client.put(url, json={"data_url": PNG_1PX}, headers=admin).json()["image"]
+    assert second != image
+    assert not (client.upload_dir / image.split("/")[-1]).exists()
+
+    # Kaldırma
+    removed = client.delete(url, headers=admin).json()
+    assert removed["image"] == ""
+    assert list(client.upload_dir.iterdir()) == []
+
+
+def test_item_photo_rejects_non_images(client):
+    import base64
+    admin = login(client, "admin", "admin12345")
+    url = f"/api/admin/items/{client.item_id}/image"
+    svg = "data:image/png;base64," + base64.b64encode(b"<svg onload='alert(1)'></svg>").decode()
+    r = client.put(url, json={"data_url": svg}, headers=admin)
+    assert r.status_code == 400 and "JPEG" in r.json()["detail"]
+    assert client.put(url, json={"data_url": "data:image/png;base64,@@@bozuk@@@"},
+                      headers=admin).status_code == 400
+    staff = login(client, "mutfak", "mutfak12345")
+    assert client.put(url, json={"data_url": PNG_1PX}, headers=staff).status_code == 403
+
+
+def test_deleting_item_deletes_its_photo(client):
+    admin = login(client, "admin", "admin12345")
+    image = client.put(f"/api/admin/items/{client.item_id}/image", json={"data_url": PNG_1PX},
+                       headers=admin).json()["image"]
+    client.delete(f"/api/admin/items/{client.item_id}", headers=admin)
+    assert not (client.upload_dir / image.split("/")[-1]).exists()

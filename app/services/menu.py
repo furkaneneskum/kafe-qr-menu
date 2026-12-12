@@ -74,6 +74,7 @@ def _item(row: sqlite3.Row) -> dict:
         "price_cents": row["price_cents"],
         "is_available": bool(row["is_available"]),
         "sort_order": row["sort_order"],
+        "image": row["image"],
     }
 
 
@@ -131,11 +132,13 @@ def update_item(conn: sqlite3.Connection, item_id: int, **fields) -> dict:
     return get_item(conn, item_id)
 
 
-def delete_item(conn: sqlite3.Connection, item_id: int) -> None:
-    get_item(conn, item_id)
+def delete_item(conn: sqlite3.Connection, item_id: int) -> str:
+    """Ürünü siler ve varsa fotoğrafının adresini döner (dosyayı çağıran siler)."""
+    item = get_item(conn, item_id)
     # Eski siparişlerdeki satırlar silinmez: menu_item_id NULL olur (ON DELETE SET NULL),
     # ama ürün adı ve fiyatı sipariş anında kopyalandığı için kayıt eksiksiz kalır.
     conn.execute("DELETE FROM menu_items WHERE id = ?", (item_id,))
+    return item["image"]
 
 
 # --- Müşterinin gördüğü menü --------------------------------------------------
@@ -148,7 +151,7 @@ def get_public_menu(conn: sqlite3.Connection) -> list[dict]:
     """
     rows = conn.execute(
         """SELECT c.id AS category_id, c.name AS category_name,
-                  m.id, m.name, m.description, m.price_cents
+                  m.id, m.name, m.description, m.price_cents, m.image
              FROM categories c
              JOIN menu_items m ON m.category_id = c.id
             WHERE m.is_available = 1
@@ -165,5 +168,6 @@ def get_public_menu(conn: sqlite3.Connection) -> list[dict]:
             "name": r["name"],
             "description": r["description"],
             "price_cents": r["price_cents"],
+            "image": r["image"],
         })
     return list(categories.values())  # dict ekleme sırasını korur

@@ -28,6 +28,7 @@ class Settings:
     public_base_url: str
     password_iterations: int
     env: str = "development"
+    upload_dir: str = "uploads"
 
     @property
     def is_production(self) -> bool:
@@ -35,10 +36,13 @@ class Settings:
 
 
 def load_settings() -> Settings:
+    db_path = os.environ.get("KAFE_DB_PATH", "kafe.db")
     settings = Settings(
         env=os.environ.get("KAFE_ENV", "development"),
         cafe_name=os.environ.get("KAFE_NAME", "Kafe"),
-        db_path=os.environ.get("KAFE_DB_PATH", "kafe.db"),
+        db_path=db_path,
+        # Fotoğraflar veritabanıyla aynı (kalıcı) diskte, "uploads" klasöründe durur.
+        upload_dir=os.environ.get("KAFE_UPLOAD_DIR", os.path.join(os.path.dirname(db_path), "uploads")),
         secret_key=os.environ.get("KAFE_SECRET_KEY", DEV_SECRET_KEY),
         token_minutes=int(os.environ.get("KAFE_TOKEN_MINUTES", "480")),  # bir vardiya
         timezone=os.environ.get("KAFE_TIMEZONE", "Europe/Nicosia"),

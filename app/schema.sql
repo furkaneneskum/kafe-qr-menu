@@ -28,7 +28,8 @@ CREATE TABLE IF NOT EXISTS menu_items (
     description  TEXT    NOT NULL DEFAULT '',
     price_cents  INTEGER NOT NULL CHECK (price_cents >= 0),
     is_available INTEGER NOT NULL DEFAULT 1,     -- "tükendi" durumu için
-    sort_order   INTEGER NOT NULL DEFAULT 0
+    sort_order   INTEGER NOT NULL DEFAULT 0,
+    image        TEXT    NOT NULL DEFAULT ''     -- fotoğrafın adresi, ör. /uploads/ab12.jpg
 );
 
 -- Kafedeki masalar. qr_token tahmin edilemeyen rastgele bir değer:
