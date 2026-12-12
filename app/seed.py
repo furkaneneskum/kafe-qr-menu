@@ -42,10 +42,35 @@ DEMO_MENU = {
 }
 
 
+def maybe_reset_passwords(conn, iterations: int) -> None:
+    """Parolasını unutan için TEK SEFERLİK kurtarma yolu.
+
+    KAFE_RESET_ADMIN_PASSWORD (ve/veya KAFE_RESET_STAFF_PASSWORD) tanımlıysa
+    ilgili kullanıcının parolası açılışta o değerle değiştirilir. İş bitince
+    değişken silinmeli; yoksa her açılışta parola yeniden yazılır.
+    Parolayı değişkene yalnızca sahibi yazar; kod onu ekrana basmaz.
+    """
+    for var, username in (("KAFE_RESET_ADMIN_PASSWORD", "admin"),
+                          ("KAFE_RESET_STAFF_PASSWORD", "mutfak")):
+        new_pw = os.environ.get(var, "")
+        if not new_pw:
+            continue
+        if len(new_pw) < 10:
+            raise ConfigError(f"{var} en az 10 karakter olmalı.")
+        row = conn.execute("SELECT id FROM users WHERE username = ?", (username,)).fetchone()
+        if row is None:
+            print(f"{username} kullanıcısı bulunamadı, parola değiştirilmedi.")
+            continue
+        users.set_password(conn, row["id"], new_pw, iterations)
+        conn.commit()
+        print(f"{username} parolası {var} ile sıfırlandı. Bu değişkeni şimdi silin.")
+
+
 def seed() -> None:
     settings = load_settings()
     conn = connect(settings.db_path)
     init_db(conn)
+    maybe_reset_passwords(conn, settings.password_iterations)
 
     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
         print("İlk kurulum daha önce yapılmış, veri eklenmedi.")
