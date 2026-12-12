@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menü</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="cust-header">
+    <div class="cust">
+      <h1 id="cafe-name">Menü</h1>
+      <div class="muted" id="table-name">Yükleniyor…</div>
+      <a class="btn my-orders-link hidden" id="my-orders-link" href="#my-orders">Siparişlerim</a>
+      <div class="call-buttons">
+        <button data-call="waiter">🙋 Garson çağır</button>
+        <button data-call="bill">🧾 Hesap iste</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="cust">
+    <p id="load-error" class="notice hidden"></p>
+    <nav class="chips" id="chips" aria-label="Kategoriler"></nav>
+    <div id="menu"><p class="notice muted">Menü yükleniyor…</p></div>
+
+    <section class="my-orders hidden" id="my-orders">
+      <h2 class="cat-title">Siparişlerim</h2>
+      <div id="my-orders-list"></div>
+      <div class="bill-total" id="bill-total"></div>
+    </section>
+  </main>
+
+  <div class="cartbar hidden" id="cartbar">
+    <div class="inner">
+      <button class="btn-primary" id="open-cart">
+        <span id="cart-count">Sepet</span>
+        <span id="cart-total"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="sheet-backdrop hidden" id="backdrop"></div>
+  <section class="sheet hidden" id="sheet" aria-label="Sepet" role="dialog">
+    <div class="inner">
+      <h2>Sepetim</h2>
+      <div id="cart-lines"></div>
+      <div class="total"><span>Toplam</span><span id="sheet-total"></span></div>
+      <div class="field">
+        <label for="order-note">Sipariş notu (isteğe bağlı)</label>
+        <textarea id="order-note" rows="2" maxlength="200" placeholder="Örn: hepsi aynı anda gelsin"></textarea>
+      </div>
+      <p class="error" id="order-error"></p>
+      <div class="row">
+        <button id="close-cart">Menüye dön</button>
+        <button class="btn-primary" id="send-order">Siparişi gönder</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/menu.js"></script>
+</body>
+</html>
