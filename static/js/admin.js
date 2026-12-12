@@ -111,7 +111,14 @@ async function loadItems() {
 
   $("items-body").innerHTML = items.length ? items.map((i) => `
     <tr>
-      <td><strong>${esc(i.name)}</strong><div class="muted">${esc(i.description)}</div></td>
+      <td>
+        <div class="photo-cell">
+          ${i.image
+            ? `<img class="admin-thumb" src="${esc(i.image)}" alt="">`
+            : `<div class="admin-thumb thumb-empty">${esc(i.name.charAt(0))}</div>`}
+          <div><strong>${esc(i.name)}</strong><div class="muted small">${esc(i.description)}</div></div>
+        </div>
+      </td>
       <td>${esc(catName[i.category_id] || "")}</td>
       <td class="num">${money(i.price_cents)}</td>
       <td>
@@ -121,11 +128,58 @@ async function loadItems() {
         </button>
       </td>
       <td class="num">
+        <button class="btn-sm" data-photo-item="${i.id}">${i.image ? "Fotoğrafı değiştir" : "Fotoğraf ekle"}</button>
+        ${i.image ? `<button class="btn-sm" data-remove-photo="${i.id}">Fotoğrafı kaldır</button>` : ""}
         <button class="btn-sm" data-edit-item='${esc(JSON.stringify(i))}'>Düzenle</button>
         <button class="btn-sm btn-danger" data-delete-item="${i.id}">Sil</button>
       </td>
     </tr>`).join("") : `<tr><td colspan="5" class="empty">Henüz ürün yok.</td></tr>`;
 }
+
+// --- Ürün fotoğrafı ---------------------------------------------------------------
+// Fotoğraf sunucuya gitmeden önce tarayıcıda en fazla 800 piksele küçültülüp
+// JPEG'e çevrilir. Telefonla çekilen 5 MB'lık fotoğraf ~100 KB olur; menü hızlı açılır.
+
+function resizeImage(file, maxSize = 800) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Bu dosya açılamadı. JPEG veya PNG bir fotoğraf seçin."));
+    };
+    img.src = url;
+  });
+}
+
+const photoInput = document.createElement("input");
+photoInput.type = "file";
+photoInput.accept = "image/jpeg,image/png,image/webp";
+photoInput.hidden = true;
+document.body.appendChild(photoInput);
+let photoItemId = null;
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files[0];
+  photoInput.value = "";
+  if (!file || photoItemId === null) return;
+  safely(async () => {
+    toast("Fotoğraf yükleniyor…");
+    const dataUrl = await resizeImage(file);
+    await admin("PUT", `/items/${photoItemId}/image`, { data_url: dataUrl });
+    toast("Fotoğraf kaydedildi.");
+    await loadItems();
+  });
+});
 
 function resetItemForm() {
   const form = $("item-form");
@@ -267,6 +321,12 @@ document.addEventListener("click", (event) => {
       await admin("PATCH", `/items/${d.toggleItem}`, { is_available: d.available !== "true" });
       await loadItems();
     });
+  } else if (d.photoItem) {
+    photoItemId = Number(d.photoItem);
+    photoInput.click();
+  } else if (d.removePhoto) {
+    if (!confirm("Fotoğraf kaldırılsın mı?")) return;
+    safely(async () => { await admin("DELETE", `/items/${d.removePhoto}/image`); await loadItems(); });
   } else if (d.editItem) {
     const item = JSON.parse(d.editItem);
     const f = $("item-form").elements;

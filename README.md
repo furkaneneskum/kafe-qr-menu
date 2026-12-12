@@ -5,7 +5,7 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 ## Özellikler
 
 **Müşteri (giriş gerekmez, QR ile)**
-- Kategorilere ayrılmış mobil menü, sepet ve sipariş verme
+- Kategorilere ayrılmış, fotoğraflı sade mobil menü; sepet ve sipariş verme
 - Ürün başına not ("şekersiz" gibi) ve sipariş notu
 - Siparişin durumunu canlı takip etme (Alındı → Hazırlanıyor → Hazır → Servis edildi) ve ödenecek toplamı görme
 - "Garson çağır" ve "Hesap iste" butonları
@@ -18,6 +18,7 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 
 **Yönetim paneli (sadece yönetici)**
 - Ürün ve kategori ekleme, düzenleme, "tükendi" olarak işaretleme
+- Ürün fotoğrafı yükleme: fotoğraf tarayıcıda küçültülür, sunucuda gerçekten resim olup olmadığı kontrol edilir
 - Masa ekleme, QR kod oluşturma ve yazdırma, QR kodu yenileme (QR sunucuda üretilir, internet gerekmez)
 - Personel hesapları, parola sıfırlama, hesabı pasifleştirme
 - Gün ve duruma göre sipariş geçmişi
@@ -75,6 +76,7 @@ pytest
 
 - `tests/test_orders.py`, `test_menu_tables.py`, `test_security_users.py`, `test_reports_requests.py`: iş kuralları (servis katmanı)
 - `tests/test_api.py`: gerçek HTTP istekleriyle uçtan uca testler (giriş, yetki, hata kodları, işlemlerin geri alınması)
+- `tests/test_images_migration.py`: fotoğraf doğrulama ve eski veritabanının otomatik güncellenmesi
 - `tests/test_production.py`: canlı ortam ayar kontrolleri ve giriş deneme sınırı
 - `tests/test_qrcode.py`: QR üretici (OpenCV kuruluysa üretilen kodu okutup içeriğini de doğrular)
 
@@ -92,6 +94,7 @@ app/
   qrcode_svg.py         Bağımlılıksız QR kod üretici (SVG)
   main.py               Uygulamanın kurulduğu yer
   seed.py               İlk kurulum verisi
+  demo_images.py        Demo ürünlerin örnek görselleri
   rate_limit.py         Hatalı giriş denemesi sınırı
 static/                 Müşteri menüsü, mutfak ekranı, yönetim paneli
 tests/                  pytest testleri
@@ -109,13 +112,14 @@ Procfile, railway.json  Sunucuda başlatma komutu
 - **Durum makinesi:** Sipariş sadece izin verilen adımlarla ilerler (ör. iptal edilen sipariş geri gelmez).
 - **Tahmin edilemeyen masa token'ı:** QR linkindeki rastgele değer sayesinde başka masa adına sipariş verilemez.
 - **Açık işlem (transaction) sınırları:** Veri değiştiren her endpoint işini `with conn:` içinde yapar. Sipariş ve satırları ya birlikte kaydedilir ya hiç; cevap gönderilmeden önce kayıt tamamlanır.
+- **Otomatik veritabanı göçü:** Yeni bir sütun gerektiğinde (ör. ürün fotoğrafı) uygulama açılırken eski veritabanını kendisi günceller; canlıdaki veriler korunur.
+- **Güvenli dosya yükleme:** Fotoğrafın türü dosya adından değil içeriğinin ilk baytlarından anlaşılır; SVG/HTML gibi kod çalıştırabilen dosyalar kabul edilmez, dosyalar rastgele adla kaydedilir.
 - **XSS koruması:** Müşteriden ve yöneticiden gelen tüm metinler ekrana basılmadan önce kaçırılır (`esc()`).
 
 ## Geliştirme fikirleri
 
 - Polling yerine WebSocket ile anlık güncelleme
 - Müşterinin henüz hazırlanmaya başlanmamış siparişini kendisinin iptal edebilmesi
-- Ürün fotoğrafları
 - Çoklu dil (Türkçe / İngilizce menü)
 - Ürün seçenekleri (boy, süt türü, ekstra shot)
 - SQLAlchemy ve Alembic ile veritabanı göçleri, PostgreSQL desteği

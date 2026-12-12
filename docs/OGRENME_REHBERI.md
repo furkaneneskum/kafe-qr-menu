@@ -199,6 +199,16 @@ pytest -v
 
 ---
 
+## 8.5 Fotoğraflar ve veritabanı göçü
+
+- `app/services/images.py`: Yüklenen dosyanın türüne **içeriğinin ilk baytlarına** bakarak karar verir (JPEG `FF D8 FF`, PNG `89 50 4E 47` ...). Dosya adına güvenilmez; "foto.jpg" adında bir SVG, içine yazılmış kodu tarayıcıda çalıştırabilir.
+- Dosyalar `secrets.token_hex` ile rastgele adla, veritabanıyla aynı kalıcı diskte (`/data/uploads`) saklanır.
+- `app/database.py` içindeki `migrate`: Canlıdaki veritabanı fotoğraf özelliğinden önce oluşturuldu. `CREATE TABLE IF NOT EXISTS` var olan tabloya sütun eklemediği için eksik `image` sütunu `ALTER TABLE` ile eklenir. Her adım "zaten yapıldı mı?" diye kontrol ettiği için her açılışta güvenle çalışır.
+
+**Kendini test et**
+- Neden dosya türünü uzantıdan değil içerikten anlıyoruz?
+- `migrate` fonksiyonu iki kez çalışırsa ne olur? Hangi test bunu kontrol ediyor?
+
 ## 9. Kendin ekle (sırayla zorlaşır)
 
 1. **Kolay:** Ürünlere `is_featured` (öne çıkan) alanı ekle; menüde en üstte gösterilsin. (schema → service → model → admin arayüzü → test)

@@ -51,15 +51,18 @@ function renderMenu(categories) {
           items.set(item.id, item);
           return `
             <div class="item">
-              <div>
+              ${thumb(item)}
+              <div class="item-body">
                 <div class="item-name">${esc(item.name)}</div>
                 ${item.description ? `<div class="item-desc">${esc(item.description)}</div>` : ""}
-                <div class="item-price">${money(item.price_cents)}</div>
-              </div>
-              <div class="qty" data-item="${item.id}">
-                <button aria-label="Azalt" data-delta="-1">−</button>
-                <span>0</span>
-                <button aria-label="Ekle" data-delta="1">+</button>
+                <div class="item-foot">
+                  <span class="item-price">${money(item.price_cents)}</span>
+                  <div class="qty" data-item="${item.id}">
+                    <button aria-label="Azalt" data-delta="-1">−</button>
+                    <span>0</span>
+                    <button aria-label="Ekle" data-delta="1">+</button>
+                  </div>
+                </div>
               </div>
             </div>`;
         }).join("");
@@ -72,6 +75,14 @@ function renderMenu(categories) {
     if (!items.has(id)) cart.delete(id);
   }
   renderCart();
+}
+
+// Ürün fotoğrafı; yoksa ürün adının baş harfiyle sade bir kutu.
+function thumb(item) {
+  if (item.image) {
+    return `<img class="thumb" src="${esc(item.image)}" alt="" loading="lazy" width="88" height="88">`;
+  }
+  return `<div class="thumb thumb-empty" aria-hidden="true">${esc(item.name.charAt(0))}</div>`;
 }
 
 // --- Sepet -------------------------------------------------------------------
