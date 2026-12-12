@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+PyJWT>=2.8
+tzdata>=2024.1        # Windows'ta saat dilimi verisi için gerekli
+
+# Geliştirme ve test
+pytest>=8.0
+httpx>=0.27           # FastAPI TestClient bunu kullanır
