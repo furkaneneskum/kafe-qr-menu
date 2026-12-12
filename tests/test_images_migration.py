@@ -66,3 +66,37 @@ def test_seed_like_items_have_demo_images(conn):
     static = Path(__file__).resolve().parent.parent / "static"
     for path in DEMO_IMAGES.values():
         assert (static / path.lstrip("/")).exists(), path
+
+
+def test_import_demo_photos(conn, tmp_path):
+    from app.demo_photos import DEMO_PHOTOS, import_demo_photos
+    cat = menu.create_category(conn, "İçecekler")
+    latte = menu.create_item(conn, cat["id"], "Latte", 12000)
+    cay = menu.create_item(conn, cat["id"], "Çay", 3000)
+    own = menu.create_item(conn, cat["id"], "Cappuccino", 12000)
+    other = menu.create_item(conn, cat["id"], "Salep", 9000)
+    conn.execute("UPDATE menu_items SET image = '/img/demo/latte.svg' WHERE id = ?", (latte["id"],))
+    conn.execute("UPDATE menu_items SET image = '/img/demo/cay.svg' WHERE id = ?", (cay["id"],))
+    conn.execute("UPDATE menu_items SET image = '/uploads/kendi.jpg' WHERE id = ?", (own["id"],))
+    conn.execute("UPDATE menu_items SET image = '/img/demo/x.svg' WHERE id = ?", (other["id"],))
+
+    requested = []
+
+    def fake_fetch(url):
+        requested.append(url)
+        if DEMO_PHOTOS["Çay"][0] in url:
+            raise OSError("ağ yok")
+        return b"\xff\xd8\xff\xe0sahte-jpeg"
+
+    changed = import_demo_photos(conn, tmp_path / "uploads", fetch=fake_fetch)
+    assert changed == ["Latte"]
+    items = {i["name"]: i["image"] for i in menu.list_items(conn)}
+    assert items["Latte"].startswith("/uploads/") and items["Latte"].endswith(".jpg")
+    assert items["Çay"] == "/img/demo/cay.svg"          # indirilemedi, çizim kaldı
+    assert items["Cappuccino"] == "/uploads/kendi.jpg"  # yöneticinin fotoğrafına dokunulmadı
+    assert items["Salep"] == "/img/demo/x.svg"          # listede olmayan ürün
+    assert len(requested) == 2
+    # İkinci çalıştırmada Latte tekrar indirilmez
+    requested.clear()
+    import_demo_photos(conn, tmp_path / "uploads", fetch=fake_fetch)
+    assert all(DEMO_PHOTOS["Latte"][0] not in u for u in requested)

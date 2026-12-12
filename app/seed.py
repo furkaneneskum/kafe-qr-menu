@@ -85,5 +85,22 @@ def seed() -> None:
         print(f"  {t['name']}: {settings.public_base_url}/menu.html?t={t['qr_token']}")
 
 
+def maybe_import_photos() -> None:
+    if os.environ.get("KAFE_DEMO_PHOTOS") != "1":
+        return
+    from pathlib import Path
+
+    from app.demo_photos import import_demo_photos
+    settings = load_settings()
+    conn = connect(settings.db_path)
+    init_db(conn)
+    with conn:
+        changed = import_demo_photos(conn, Path(settings.upload_dir))
+    conn.close()
+    if changed:
+        print(f"Demo fotoğrafları indirildi: {len(changed)} ürün")
+
+
 if __name__ == "__main__":
     seed()
+    maybe_import_photos()
