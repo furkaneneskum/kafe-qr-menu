@@ -1,0 +1,122 @@
+# Kafe QR Menü ve Sipariş Sistemi
+
+Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu okutup menüyü telefonunda açar ve sipariş verir. Sipariş mutfak ekranına düşer. Yönetici ise menüyü, masaları, personeli ve günlük satışları panelden yönetir.
+
+## Özellikler
+
+**Müşteri (giriş gerekmez, QR ile)**
+- Kategorilere ayrılmış mobil menü, sepet ve sipariş verme
+- Ürün başına not ("şekersiz" gibi) ve sipariş notu
+- Siparişin durumunu canlı takip etme (Alındı → Hazırlanıyor → Hazır → Servis edildi) ve ödenecek toplamı görme
+- "Garson çağır" ve "Hesap iste" butonları
+
+**Mutfak ve servis ekranı (personel girişi)**
+- Siparişler durumlarına göre sütunlarda, 5 saniyede bir güncellenir
+- Yeni sipariş veya çağrı gelince kısa bir sesli uyarı (kapatılabilir)
+- 15 dakikayı geçen siparişler kırmızıyla işaretlenir
+- Garson ve hesap çağrıları ekranın üstünde görünür
+
+**Yönetim paneli (sadece yönetici)**
+- Ürün ve kategori ekleme, düzenleme, "tükendi" olarak işaretleme
+- Masa ekleme, QR kod oluşturma ve yazdırma, QR kodu yenileme (QR sunucuda üretilir, internet gerekmez)
+- Personel hesapları, parola sıfırlama, hesabı pasifleştirme
+- Gün ve duruma göre sipariş geçmişi
+- Günlük rapor: ciro, tahsil edilen tutar, sipariş sayısı, ortalama tutar, en çok satanlar, saatlik satış
+
+## Teknolojiler
+
+- **Backend:** Python, FastAPI, SQLite (ORM olmadan, doğrudan SQL)
+- **Kimlik doğrulama:** JWT, PBKDF2 ile parola özetleme, rol bazlı yetki (admin / staff)
+- **Frontend:** HTML, CSS, JavaScript (framework yok)
+- **Test:** pytest
+
+## Kurulum
+
+**Windows'ta en kolay yol:** Klasördeki `baslat.bat` dosyasına çift tıkla. İlk açılışta gerekli paketleri kurar, demo verisini oluşturur ve tarayıcıda uygulamayı açar. Python kurulu olmalı.
+
+Elle kurmak istersen:
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+
+python -m app.seed               # demo menü, 6 masa ve iki hesap oluşturur
+uvicorn app.main:app --reload
+```
+
+Ayarlar ortam değişkenleriyle değiştirilir (liste `.env.example` dosyasında). Örneğin kafenin adı için:
+
+```bash
+# Windows PowerShell:  $env:KAFE_NAME="Kahve Durağı"
+# macOS / Linux:       export KAFE_NAME="Kahve Durağı"
+```
+
+Ardından:
+- Ana sayfa: http://localhost:8000
+- Mutfak ekranı: http://localhost:8000/kitchen.html (`mutfak` / `mutfak12345`)
+- Yönetim paneli: http://localhost:8000/admin.html (`admin` / `admin12345`)
+- API belgeleri: http://localhost:8000/docs
+- Müşteri menüsü: `python -m app.seed` çıktısındaki masa linkleri ya da paneldeki "Masalar ve QR" sekmesi
+
+> Telefonla denemek için: bilgisayarın yerel IP'sini kullan (`uvicorn app.main:app --host 0.0.0.0`) ve `KAFE_PUBLIC_BASE_URL=http://192.168.x.x:8000` ayarla. Böylece QR kodlar telefondan açılabilir.
+
+## Canlıya alma
+
+GitHub ve Railway ile internette yayına alma adımları: [`docs/CANLIYA_ALMA.md`](docs/CANLIYA_ALMA.md)
+
+Canlı ortamda (`KAFE_ENV=production`) uygulama eksik ya da güvensiz ayarla açılmaz; demo parolalar kullanılamaz.
+
+## Testler
+
+```bash
+pytest
+```
+
+- `tests/test_orders.py`, `test_menu_tables.py`, `test_security_users.py`, `test_reports_requests.py`: iş kuralları (servis katmanı)
+- `tests/test_api.py`: gerçek HTTP istekleriyle uçtan uca testler (giriş, yetki, hata kodları, işlemlerin geri alınması)
+- `tests/test_production.py`: canlı ortam ayar kontrolleri ve giriş deneme sınırı
+- `tests/test_qrcode.py`: QR üretici (OpenCV kuruluysa üretilen kodu okutup içeriğini de doğrular)
+
+## Proje yapısı
+
+```
+app/
+  schema.sql            Veritabanı tabloları
+  database.py           Bağlantı ve zaman yardımcıları
+  security.py           Parola özetleme ve JWT
+  errors.py             İş kuralı hataları
+  models.py             İstek doğrulama şemaları (Pydantic)
+  services/             İş mantığı: menü, masa, sipariş, çağrı, rapor, kullanıcı
+  api/                  HTTP katmanı: müşteri, giriş, personel, yönetim
+  qrcode_svg.py         Bağımlılıksız QR kod üretici (SVG)
+  main.py               Uygulamanın kurulduğu yer
+  seed.py               İlk kurulum verisi
+  rate_limit.py         Hatalı giriş denemesi sınırı
+static/                 Müşteri menüsü, mutfak ekranı, yönetim paneli
+tests/                  pytest testleri
+docs/OGRENME_REHBERI.md Kodun adım adım açıklaması
+docs/CANLIYA_ALMA.md    GitHub + Railway ile yayına alma
+Procfile, railway.json  Sunucuda başlatma komutu
+```
+
+## Mimari kararlar
+
+- **Katmanlı yapı:** `api/` sadece HTTP ile ilgilenir, `services/` iş kurallarını uygular. Servisler FastAPI'yi tanımadığı için web sunucusu olmadan test edilebilir.
+- **Fiyat her zaman sunucudan:** Müşteri sadece ürün kimliği ve adet gönderir. Tutar veritabanındaki fiyatla hesaplanır.
+- **Para kuruş cinsinden tam sayı:** Ondalık sayıların yuvarlama hataları önlenir.
+- **Sipariş anında fiyat kopyalanır:** Menü fiyatı değişse ya da ürün silinse bile eski siparişler ve raporlar doğru kalır.
+- **Durum makinesi:** Sipariş sadece izin verilen adımlarla ilerler (ör. iptal edilen sipariş geri gelmez).
+- **Tahmin edilemeyen masa token'ı:** QR linkindeki rastgele değer sayesinde başka masa adına sipariş verilemez.
+- **Açık işlem (transaction) sınırları:** Veri değiştiren her endpoint işini `with conn:` içinde yapar. Sipariş ve satırları ya birlikte kaydedilir ya hiç; cevap gönderilmeden önce kayıt tamamlanır.
+- **XSS koruması:** Müşteriden ve yöneticiden gelen tüm metinler ekrana basılmadan önce kaçırılır (`esc()`).
+
+## Geliştirme fikirleri
+
+- Polling yerine WebSocket ile anlık güncelleme
+- Müşterinin henüz hazırlanmaya başlanmamış siparişini kendisinin iptal edebilmesi
+- Ürün fotoğrafları
+- Çoklu dil (Türkçe / İngilizce menü)
+- Ürün seçenekleri (boy, süt türü, ekstra shot)
+- SQLAlchemy ve Alembic ile veritabanı göçleri, PostgreSQL desteği
+- Docker ile paketleme
