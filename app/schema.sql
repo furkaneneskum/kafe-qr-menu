@@ -81,3 +81,14 @@ CREATE TABLE IF NOT EXISTS service_requests (
     created_at  TEXT    NOT NULL,
     resolved_at TEXT
 );
+
+-- Müşterilerin QR menüden bıraktığı anı fotoğrafları (yönetici silebilir).
+CREATE TABLE IF NOT EXISTS memories (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    table_id   INTEGER REFERENCES cafe_tables(id) ON DELETE SET NULL,
+    image      TEXT    NOT NULL,
+    caption    TEXT    NOT NULL DEFAULT '',
+    created_at TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_memories_created ON memories(created_at);

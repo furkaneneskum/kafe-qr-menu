@@ -261,3 +261,36 @@ document.querySelectorAll("[data-call]").forEach((btn) => {
 loadMenu();
 refreshMyOrders();
 setInterval(refreshMyOrders, 5000);
+
+
+// --- Anı duvarı ----------------------------------------------------------------
+
+async function loadMemories() {
+  try {
+    const list = await api("GET", `${base}/memories`);
+    $("memories").classList.remove("hidden");
+    $("memory-grid").innerHTML = list.map((x) => `
+      <figure>
+        <img src="${esc(x.image)}" alt="" loading="lazy">
+        ${x.caption ? `<figcaption>${esc(x.caption)}</figcaption>` : ""}
+      </figure>`).join("");
+  } catch { /* duvar yüklenmezse menü yine çalışır */ }
+}
+
+$("memory-file").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  $("memory-error").textContent = "";
+  try {
+    const dataUrl = await resizeImage(file, 1000);
+    await api("POST", `${base}/memories`, { data_url: dataUrl, caption: $("memory-caption").value });
+    $("memory-caption").value = "";
+    toast("Fotoğraf eklendi.");
+    await loadMemories();
+  } catch (err) {
+    $("memory-error").textContent = err.message;
+  }
+});
+
+if (tableToken) loadMemories();

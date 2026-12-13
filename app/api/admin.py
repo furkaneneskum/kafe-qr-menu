@@ -16,7 +16,7 @@ from app.errors import BusinessRuleError
 from app.models import (CategoryIn, CategoryUpdate, ImageUpload, MenuItemIn, MenuItemUpdate,
                         TableIn, TableUpdate, UserCreate, UserUpdate)
 from app.qrcode_svg import qr_svg
-from app.services import images, menu, orders, reports, tables, users
+from app.services import images, memories, menu, orders, reports, tables, users
 
 router = APIRouter(prefix="/api/admin", tags=["Yönetim"], dependencies=[Depends(require_admin)])
 
@@ -90,6 +90,21 @@ def remove_item_image(item_id: int, conn: sqlite3.Connection = Depends(get_db),
                       settings: Settings = Depends(get_settings)):
     with conn:
         return images.remove_item_image(conn, item_id, Path(settings.upload_dir))
+
+
+# --- Anı fotoğrafları ---------------------------------------------------------
+
+@router.get("/memories")
+def list_memories(conn: sqlite3.Connection = Depends(get_db)):
+    return memories.list_memories(conn, limit=200)
+
+
+@router.delete("/memories/{memory_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_memory(memory_id: int, conn: sqlite3.Connection = Depends(get_db),
+                  settings: Settings = Depends(get_settings)):
+    with conn:
+        memories.delete_memory(conn, memory_id, Path(settings.upload_dir))
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 # --- Masalar -------------------------------------------------------------------

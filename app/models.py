@@ -106,5 +106,10 @@ class StatusUpdate(BaseModel):
     status: Literal["preparing", "ready", "served", "paid", "cancelled"]
 
 
+class MemoryIn(BaseModel):
+    data_url: str = Field(min_length=20, max_length=2_800_000)
+    caption: str = Field(default="", max_length=80)
+
+
 class ServiceRequestIn(BaseModel):
     kind: Literal["waiter", "bill"]

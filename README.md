@@ -27,6 +27,7 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 - Ürün başına not ("şekersiz" gibi) ve sipariş notu
 - Siparişin durumunu canlı takip etme (Alındı → Hazırlanıyor → Hazır → Servis edildi) ve ödenecek toplamı görme
 - "Garson çağır" ve "Hesap iste" butonları
+- Anı duvarı: müşteri fotoğraf bırakabilir (masa başına saatte 5 fotoğraf sınırı); yönetici Ayarlar sekmesinden siler. Ücretsiz Render planında yüklenen fotoğraflar yeniden yayında silinir.
 
 **Personel paneli (`/panel.html`, tek giriş)**
 Adres kökü (`/`) da buraya yönlenir. Mutfak, yönetim ve ayarlar tek sayfada beş sekmedir: Mutfak, Menü, Masalar ve QR, Rapor, Ayarlar. Personel yalnızca "Mutfak" ve "Ayarlar" sekmelerini (ayarlarda sadece kendi parolasını) görür; yönetici hepsini görür. Yetki kontrolü sunucuda da yapılır.

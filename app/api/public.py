@@ -1,14 +1,15 @@
 """Müşteri tarafı: giriş gerektirmez, masa QR token'ı ile çalışır."""
 
 import sqlite3
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import get_db, get_settings
 from app.config import Settings
 from app.database import utc_now
-from app.models import OrderIn, ServiceRequestIn
-from app.services import menu, orders, service_requests, tables
+from app.models import MemoryIn, OrderIn, ServiceRequestIn
+from app.services import memories, menu, orders, service_requests, tables
 
 router = APIRouter(prefix="/api/public/tables/{token}", tags=["Müşteri"])
 
@@ -56,3 +57,18 @@ def call_staff(token: str, body: ServiceRequestIn, conn: sqlite3.Connection = De
     with conn:
         req = service_requests.create_request(conn, table["id"], body.kind, utc_now())
     return {"id": req["id"], "kind": req["kind"], "status": req["status"]}
+
+
+@router.get("/memories")
+def list_memories(token: str, conn: sqlite3.Connection = Depends(get_db)):
+    tables.get_table_by_token(conn, token)
+    return memories.list_memories(conn)
+
+
+@router.post("/memories", status_code=status.HTTP_201_CREATED)
+def add_memory(token: str, body: MemoryIn, conn: sqlite3.Connection = Depends(get_db),
+               settings: Settings = Depends(get_settings)):
+    table = tables.get_table_by_token(conn, token)
+    with conn:
+        return memories.add_memory(conn, table["id"], body.data_url, body.caption,
+                                   Path(settings.upload_dir), utc_now())

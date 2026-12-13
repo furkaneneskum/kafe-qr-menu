@@ -25,6 +25,17 @@
     <nav class="chips" id="chips" aria-label="Kategoriler"></nav>
     <div id="menu"><p class="notice muted">Menü yükleniyor…</p></div>
 
+    <section class="memories hidden" id="memories">
+      <h2 class="cat-title">Anı duvarı</h2>
+      <form class="memory-form" id="memory-form">
+        <input id="memory-caption" maxlength="80" placeholder="İsminiz ya da kısa bir not">
+        <label class="btn" for="memory-file">Fotoğraf bırak</label>
+        <input id="memory-file" type="file" accept="image/*" hidden>
+      </form>
+      <p class="error" id="memory-error"></p>
+      <div class="memory-grid" id="memory-grid"></div>
+    </section>
+
     <section class="my-orders hidden" id="my-orders">
       <h2 class="cat-title">Siparişlerim</h2>
       <div id="my-orders-list"></div>

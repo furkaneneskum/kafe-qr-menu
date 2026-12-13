@@ -27,7 +27,7 @@ const manageLoaders = {
   report: () => { loadReport(); loadOrders(); },
   items: loadMenuTab,
   tables: loadTables,
-  account: () => (currentUser && currentUser.role === "admin" ? loadUsers() : null),
+  account: () => (currentUser && currentUser.role === "admin" ? Promise.all([loadUsers(), loadMemories()]) : null),
 };
 
 // --- Rapor ---------------------------------------------------------------------
@@ -133,27 +133,6 @@ async function loadItems() {
 // --- Ürün fotoğrafı ---------------------------------------------------------------
 // Fotoğraf sunucuya gitmeden önce tarayıcıda en fazla 800 piksele küçültülüp
 // JPEG'e çevrilir. Telefonla çekilen 5 MB'lık fotoğraf ~100 KB olur; menü hızlı açılır.
-
-function resizeImage(file, maxSize = 800) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL("image/jpeg", 0.82));
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("Bu dosya açılamadı. JPEG veya PNG bir fotoğraf seçin."));
-    };
-    img.src = url;
-  });
-}
 
 const photoInput = document.createElement("input");
 photoInput.type = "file";
@@ -274,6 +253,16 @@ $("print-qr").addEventListener("click", () => window.print());
 
 // --- Personel ------------------------------------------------------------------
 
+async function loadMemories() {
+  const list = await admin("GET", "/memories");
+  $("memories-admin").innerHTML = list.length ? list.map((x) => `
+    <figure>
+      <img src="${esc(x.image)}" alt="" loading="lazy">
+      <figcaption>${esc(x.caption)}</figcaption>
+      <button class="btn-sm btn-danger" data-delete-memory="${x.id}">Sil</button>
+    </figure>`).join("") : `<p class="empty">Henüz fotoğraf yok.</p>`;
+}
+
 async function loadUsers() {
   const users = await admin("GET", "/users");
   $("users-body").innerHTML = users.map((u) => `
@@ -332,6 +321,9 @@ document.addEventListener("click", (event) => {
     $("item-form-title").textContent = "Ürünü düzenle";
     $("item-cancel").classList.remove("hidden");
     $("item-form").scrollIntoView({ behavior: "smooth" });
+  } else if (d.deleteMemory) {
+    if (!confirm("Fotoğraf silinsin mi?")) return;
+    safely(async () => { await admin("DELETE", `/memories/${d.deleteMemory}`); await loadMemories(); });
   } else if (d.deleteItem) {
     if (!confirm("Ürün silinsin mi? Geçmiş siparişler etkilenmez.")) return;
     safely(async () => { await admin("DELETE", `/items/${d.deleteItem}`); await loadItems(); });
