@@ -30,6 +30,7 @@
 
   <section id="login" class="login card hidden">
     <h1>Personel girişi</h1>
+    <p class="muted small">Mutfak ve yönetim tek yerde. Müşteriler masadaki QR kodla menüye ulaşır.</p>
     <form>
       <div class="field"><label for="u">Kullanıcı adı</label><input id="u" name="username" autocomplete="username" required></div>
       <div class="field"><label for="p">Parola</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
@@ -40,7 +41,7 @@
 
   <div id="app" class="hidden">
     <header class="topbar no-print">
-      <div><h1>Panel</h1><div class="sub" id="who"></div></div>
+      <div><h1>Kafe</h1><div class="sub" id="who"></div></div>
       <div class="row" style="flex:0 0 auto">
         <button class="btn-ghost btn-sm" id="sound">🔔 Ses açık</button>
         <button class="btn-ghost btn-sm" data-logout>Çıkış</button>
@@ -49,7 +50,7 @@
 
     <main class="wrap">
       <nav class="tabs no-print">
-        <button class="tab" data-tab="board">Siparişler <span class="count hidden" id="board-count"></span></button>
+        <button class="tab" data-tab="board">Mutfak <span class="count hidden" id="board-count"></span></button>
         <button class="tab admin-only" data-tab="report">Rapor</button>
         <button class="tab admin-only" data-tab="items">Menü</button>
         <button class="tab admin-only" data-tab="tables">Masalar ve QR</button>

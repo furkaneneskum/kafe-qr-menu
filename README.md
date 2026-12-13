@@ -29,9 +29,9 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 - "Garson çağır" ve "Hesap iste" butonları
 
 **Personel paneli (`/panel.html`, tek giriş)**
-Adres kökü (`/`) da buraya yönlenir. Mutfak, yönetim ve ayarlar tek sayfada beş sekmedir: Siparişler, Rapor, Menü, Masalar ve QR, Ayarlar. Personel yalnızca "Siparişler" ve "Ayarlar" sekmelerini (ayarlarda sadece kendi parolasını) görür; yönetici hepsini görür. Yetki kontrolü sunucuda da yapılır.
+Adres kökü (`/`) da buraya yönlenir. Mutfak, yönetim ve ayarlar tek sayfada beş sekmedir: Mutfak, Rapor, Menü, Masalar ve QR, Ayarlar. Personel yalnızca "Mutfak" ve "Ayarlar" sekmelerini (ayarlarda sadece kendi parolasını) görür; yönetici hepsini görür. Yetki kontrolü sunucuda da yapılır.
 
-*Siparişler sekmesi (mutfak ve servis)*
+*Mutfak sekmesi (sipariş ve servis)*
 - Siparişler durumlarına göre sütunlarda, 5 saniyede bir güncellenir
 - Yeni sipariş veya çağrı gelince kısa bir sesli uyarı (kapatılabilir)
 - 15 dakikayı geçen siparişler kırmızıyla işaretlenir
@@ -82,6 +82,8 @@ Ardından:
 - Müşteri menüsü: `python -m app.seed` çıktısındaki masa linkleri ya da paneldeki "Masalar ve QR" sekmesi
 
 > Telefonla denemek için: bilgisayarın yerel IP'sini kullan (`uvicorn app.main:app --host 0.0.0.0`) ve `KAFE_PUBLIC_BASE_URL=http://192.168.x.x:8000` ayarla. Böylece QR kodlar telefondan açılabilir.
+
+**Canlı demo:** https://kafe-qr-menu-74pw.onrender.com (yönetici `admin`, personel `mutfak`; ikisinin de parolası `1234567890`). Bu bir demo kurulumudur, içinde gerçek veri yoktur ve ücretsiz planda veriler her yayında sıfırlanır.
 
 ## Canlıya alma
 

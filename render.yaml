@@ -22,10 +22,11 @@ services:
         value: "1"
       - key: KAFE_SECRET_KEY
         generateValue: true
-      # Aşağıdakileri Render panelinde sen girersin (GitHub'a yazılmaz):
+      # Adres Render panelinde girilir:
       - key: KAFE_PUBLIC_BASE_URL
         sync: false
+      # Demo kurulumu: parolalar bilerek herkese açık (gerçek veri tutulmuyor).
       - key: KAFE_ADMIN_PASSWORD
-        sync: false
+        value: "1234567890"
       - key: KAFE_STAFF_PASSWORD
-        sync: false
+        value: "1234567890"
