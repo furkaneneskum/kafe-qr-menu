@@ -115,7 +115,7 @@ main.cust { padding-bottom: 110px; }
 .item-name { font-weight: 600; font-size: 1.05rem; }
 .item-desc { font-size: .88rem; color: var(--muted); margin-top: 2px; }
 .item-foot { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.item-price { font-family: var(--font-head); font-weight: 600; color: var(--brand); font-variant-numeric: tabular-nums; }
+.item-price { font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
 .qty { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 .qty button { width: 34px; height: 34px; padding: 0; border-radius: 8px; font-size: 1.1rem; }
 .qty span { min-width: 18px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -134,7 +134,7 @@ main.cust { padding-bottom: 110px; }
 .cart-line { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .line-note { margin-top: 8px; padding: 7px 10px; font-size: .9rem; }
-.total { display: flex; justify-content: space-between; font-family: var(--font-head); font-weight: 600; font-size: 1.2rem; margin: 16px 0; font-variant-numeric: tabular-nums; }
+.total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.15rem; margin: 16px 0; font-variant-numeric: tabular-nums; }
 
 .my-orders { padding: 0 16px; }
 .my-orders .cat-title { padding-left: 0; }
@@ -176,7 +176,7 @@ table.data td .btn-sm, table.data td button { margin: 2px 0; }
 .qr-box svg { width: 170px; height: 170px; }
 .qr-link { font-size: .75rem; word-break: break-all; color: var(--muted); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-.kpi .value { font-family: var(--font-head); font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.kpi .value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .bars { display: flex; flex-direction: column; gap: 6px; }
 .bar-row { display: grid; grid-template-columns: 52px 1fr 110px; gap: 8px; align-items: center; font-size: .9rem; }
 .bar { height: 10px; background: var(--accent); border-radius: 3px; min-width: 2px; }
