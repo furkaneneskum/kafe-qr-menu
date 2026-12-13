@@ -61,7 +61,7 @@ Servisin **Variables** sekmesine şunları ekle:
 | `KAFE_DB_PATH` | `/data/kafe.db` |
 | `KAFE_SECRET_KEY` | Uzun rastgele bir değer (aşağıda nasıl üretileceği var) |
 | `KAFE_SETUP_CODE` | Kendi belirlediğin kurulum kodu (en az 8 karakter). Yalnızca ilk yönetici hesabını açarken kullanılır. |
-| `KAFE_PUBLIC_BASE_URL` | Uygulamanın adresi, ör. `https://kafe-qr-menu-production.up.railway.app` (5. adımda alacaksın) |
+| `KAFE_PUBLIC_BASE_URL` | Uygulamanın adresi, ör. `https://kafe-qr-menu-74pw.onrender.com` (5. adımda alacaksın) |
 
 Rastgele gizli anahtar üretmek için bilgisayarında:
 
