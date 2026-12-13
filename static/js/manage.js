@@ -27,7 +27,7 @@ const manageLoaders = {
   report: () => { loadReport(); loadOrders(); },
   items: loadMenuTab,
   tables: loadTables,
-  account: () => (currentUser && currentUser.role === "admin" ? Promise.all([loadUsers(), loadMemories()]) : null),
+  account: () => (currentUser && currentUser.role === "admin" ? Promise.all([loadUsers(), loadMemories(), loadSite()]) : null),
 };
 
 // --- Rapor ---------------------------------------------------------------------
@@ -252,6 +252,23 @@ $("table-form").addEventListener("submit", (event) => {
 $("print-qr").addEventListener("click", () => window.print());
 
 // --- Personel ------------------------------------------------------------------
+
+async function loadSite() {
+  const info = await admin("GET", "/site");
+  const f = $("site-form").elements;
+  f.instagram.value = info.instagram;
+  f.phone.value = info.phone;
+}
+
+$("site-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const f = event.target.elements;
+  safely(async () => {
+    await admin("PUT", "/site", { instagram: f.instagram.value, phone: f.phone.value });
+    toast("Kaydedildi.");
+    await loadSite();
+  });
+});
 
 async function loadMemories() {
   const list = await admin("GET", "/memories");

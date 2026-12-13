@@ -10,29 +10,42 @@
 <body>
   <header class="cust-header">
     <div class="cust">
-      <h1 id="cafe-name">Menü</h1>
-      <div class="muted" id="table-name">Yükleniyor…</div>
-      <a class="btn my-orders-link hidden" id="my-orders-link" href="#my-orders">Siparişlerim</a>
+      <div class="cust-top">
+        <div>
+          <h1 id="cafe-name">Menü</h1>
+          <div class="muted" id="table-name">Yükleniyor…</div>
+        </div>
+        <label class="photo-btn" for="memory-file">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.6"/></svg>
+          <span>Fotoğraf bırak</span>
+        </label>
+        <input id="memory-file" type="file" accept="image/*" hidden>
+      </div>
       <div class="call-buttons">
         <button data-call="waiter">Garson çağır</button>
         <button data-call="bill">Hesap iste</button>
+        <a class="btn my-orders-link hidden" id="my-orders-link" href="#my-orders">Siparişlerim</a>
       </div>
     </div>
   </header>
 
   <main class="cust">
     <p id="load-error" class="notice hidden"></p>
+    <div class="contact hidden" id="contact">
+      <a class="contact-btn hidden" id="contact-ig" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17" cy="7" r="1" fill="currentColor" stroke="none"/></svg>
+        <span id="contact-ig-text"></span>
+      </a>
+      <a class="contact-btn hidden" id="contact-tel">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg>
+        <span id="contact-tel-text"></span>
+      </a>
+    </div>
     <nav class="chips" id="chips" aria-label="Kategoriler"></nav>
     <div id="menu"><p class="notice muted">Menü yükleniyor…</p></div>
 
     <section class="memories hidden" id="memories">
       <h2 class="cat-title">Anı duvarı</h2>
-      <form class="memory-form" id="memory-form">
-        <input id="memory-caption" maxlength="80" placeholder="İsminiz ya da kısa bir not">
-        <label class="btn" for="memory-file">Fotoğraf bırak</label>
-        <input id="memory-file" type="file" accept="image/*" hidden>
-      </form>
-      <p class="error" id="memory-error"></p>
       <div class="memory-grid" id="memory-grid"></div>
     </section>
 

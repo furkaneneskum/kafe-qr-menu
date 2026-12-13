@@ -16,7 +16,7 @@ import os
 from app.config import ConfigError, load_settings
 from app.demo_images import DEMO_IMAGES
 from app.database import connect, init_db
-from app.services import menu, tables, users
+from app.services import menu, site, tables, users
 
 DEMO_MENU = {
     "Sıcak İçecekler": [
@@ -116,6 +116,10 @@ def seed() -> None:
                              (DEMO_IMAGES[name], item["id"]))
 
     created = [tables.create_table(conn, f"Masa {n}") for n in range(1, 7)]
+    # Instagram ve telefon: ortam değişkeninden; demo kurulumda örnek değerler.
+    demo = os.environ.get("KAFE_DEMO_PHOTOS") == "1"
+    site.set_info(conn, os.environ.get("KAFE_INSTAGRAM", "kafe" if demo else ""),
+                  os.environ.get("KAFE_PHONE", "0392 000 00 00" if demo else ""))
     conn.commit()
 
     print("İlk kurulum verisi eklendi.\n")

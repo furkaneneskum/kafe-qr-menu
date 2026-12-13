@@ -92,3 +92,9 @@ CREATE TABLE IF NOT EXISTS memories (
 );
 
 CREATE INDEX IF NOT EXISTS idx_memories_created ON memories(created_at);
+
+-- Kafe bilgileri (Instagram, telefon): yönetici Ayarlar sekmesinden değiştirir.
+CREATE TABLE IF NOT EXISTS site_settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT ''
+);

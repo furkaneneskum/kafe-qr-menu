@@ -21,10 +21,26 @@ async function loadMenu() {
     $("cafe-name").textContent = data.cafe.name;
     document.title = `${data.cafe.name} · Menü`;
     $("table-name").textContent = data.table.name;
+    showContact(data.cafe);
     renderMenu(data.categories);
   } catch (err) {
     showLoadError(err.message);
   }
+}
+
+function showContact(cafe) {
+  const ig = $("contact-ig"), tel = $("contact-tel");
+  if (cafe.instagram) {
+    ig.href = `https://instagram.com/${encodeURIComponent(cafe.instagram)}`;
+    $("contact-ig-text").textContent = "@" + cafe.instagram;
+    ig.classList.remove("hidden");
+  }
+  if (cafe.phone) {
+    tel.href = "tel:" + cafe.phone.replace(/[^0-9+]/g, "");
+    $("contact-tel-text").textContent = cafe.phone;
+    tel.classList.remove("hidden");
+  }
+  $("contact").classList.toggle("hidden", !cafe.instagram && !cafe.phone);
 }
 
 function showLoadError(message) {
@@ -268,7 +284,7 @@ setInterval(refreshMyOrders, 5000);
 async function loadMemories() {
   try {
     const list = await api("GET", `${base}/memories`);
-    $("memories").classList.remove("hidden");
+    $("memories").classList.toggle("hidden", list.length === 0);
     $("memory-grid").innerHTML = list.map((x) => `
       <figure>
         <img src="${esc(x.image)}" alt="" loading="lazy">
@@ -281,15 +297,13 @@ $("memory-file").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  $("memory-error").textContent = "";
   try {
     const dataUrl = await resizeImage(file, 1000);
-    await api("POST", `${base}/memories`, { data_url: dataUrl, caption: $("memory-caption").value });
-    $("memory-caption").value = "";
+    await api("POST", `${base}/memories`, { data_url: dataUrl, caption: "" });
     toast("Fotoğraf eklendi.");
     await loadMemories();
   } catch (err) {
-    $("memory-error").textContent = err.message;
+    toast(err.message);
   }
 });
 

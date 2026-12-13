@@ -14,9 +14,9 @@ from app.api.deps import get_db, get_settings, require_admin
 from app.config import Settings
 from app.errors import BusinessRuleError
 from app.models import (CategoryIn, CategoryUpdate, ImageUpload, MenuItemIn, MenuItemUpdate,
-                        TableIn, TableUpdate, UserCreate, UserUpdate)
+                        SiteInfoIn, TableIn, TableUpdate, UserCreate, UserUpdate)
 from app.qrcode_svg import qr_svg
-from app.services import images, memories, menu, orders, reports, tables, users
+from app.services import images, memories, menu, orders, reports, site, tables, users
 
 router = APIRouter(prefix="/api/admin", tags=["Yönetim"], dependencies=[Depends(require_admin)])
 
@@ -90,6 +90,19 @@ def remove_item_image(item_id: int, conn: sqlite3.Connection = Depends(get_db),
                       settings: Settings = Depends(get_settings)):
     with conn:
         return images.remove_item_image(conn, item_id, Path(settings.upload_dir))
+
+
+# --- Kafe bilgileri -------------------------------------------------------------
+
+@router.get("/site")
+def get_site(conn: sqlite3.Connection = Depends(get_db)):
+    return site.get_info(conn)
+
+
+@router.put("/site")
+def put_site(body: SiteInfoIn, conn: sqlite3.Connection = Depends(get_db)):
+    with conn:
+        return site.set_info(conn, body.instagram, body.phone)
 
 
 # --- Anı fotoğrafları ---------------------------------------------------------

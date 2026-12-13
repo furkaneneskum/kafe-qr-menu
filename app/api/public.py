@@ -9,7 +9,7 @@ from app.api.deps import get_db, get_settings
 from app.config import Settings
 from app.database import utc_now
 from app.models import MemoryIn, OrderIn, ServiceRequestIn
-from app.services import memories, menu, orders, service_requests, tables
+from app.services import memories, menu, orders, site, service_requests, tables
 
 router = APIRouter(prefix="/api/public/tables/{token}", tags=["Müşteri"])
 
@@ -24,7 +24,7 @@ def get_menu(token: str, conn: sqlite3.Connection = Depends(get_db),
              settings: Settings = Depends(get_settings)):
     table = tables.get_table_by_token(conn, token)
     return {
-        "cafe": {"name": settings.cafe_name},
+        "cafe": {"name": settings.cafe_name, **site.get_info(conn)},
         "table": {"name": table["name"]},
         "categories": menu.get_public_menu(conn),
     }

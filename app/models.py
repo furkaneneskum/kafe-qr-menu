@@ -106,6 +106,11 @@ class StatusUpdate(BaseModel):
     status: Literal["preparing", "ready", "served", "paid", "cancelled"]
 
 
+class SiteInfoIn(BaseModel):
+    instagram: str = Field(default="", max_length=120)
+    phone: str = Field(default="", max_length=30, pattern=r"^[0-9+()\s-]*$")
+
+
 class MemoryIn(BaseModel):
     data_url: str = Field(min_length=20, max_length=2_800_000)
     caption: str = Field(default="", max_length=80)

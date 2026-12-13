@@ -99,7 +99,7 @@ main.cust { padding-bottom: 110px; background: var(--card); border-left: 1px sol
 .cust-header { background: var(--green); color: #f1ece2; padding: 30px 18px 22px; }
 .cust-header h1 { font-size: 2.1rem; color: #fff; margin-bottom: 2px; }
 .cust-header .muted { color: #c8d4cb; }
-.call-buttons { display: flex; gap: 10px; margin-top: 20px; }
+.call-buttons { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
 .call-buttons button { flex: 1; background: transparent; color: #f1ece2; border-color: rgba(255, 255, 255, .45); }
 .call-buttons button:hover { border-color: #fff; }
 .chips { display: flex; gap: 22px; overflow-x: auto; padding: 0 18px; position: sticky; top: 0; background: var(--card); z-index: 5; border-bottom: 1px solid var(--rule); scrollbar-width: none; }
@@ -136,14 +136,18 @@ main.cust { padding-bottom: 110px; background: var(--card); border-left: 1px sol
 .line-total { display: flex; justify-content: space-between; font-weight: 600; border-top: 1px solid var(--rule); padding-top: 8px; }
 .bill-total { display: flex; justify-content: space-between; align-items: center; padding: 12px 4px; font-size: 1.05rem; font-weight: 600; }
 .bill-total:empty { display: none; }
-.my-orders-link { position: absolute; top: -6px; right: 0; padding: 4px 12px; min-height: 2.1rem; font-size: .88rem; background: transparent; color: #f1ece2; border-color: rgba(255, 255, 255, .45); }
+.my-orders-link { flex: 1 1 100%; background: transparent; color: #f1ece2; border-color: rgba(255, 255, 255, .45); }
+.cust-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.photo-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px; min-height: 2.6rem; border: 1px solid rgba(255, 255, 255, .45); border-radius: var(--r); color: #f1ece2; cursor: pointer; font-weight: 500; font-size: .95rem; white-space: nowrap; }
+.photo-btn:hover { border-color: #fff; }
+.contact { display: flex; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--rule); }
+.contact-btn { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--rule-strong); border-radius: var(--r); color: var(--ink); text-decoration: none; font-weight: 500; min-width: 0; }
+.contact-btn:hover { border-color: var(--ink); }
+.contact-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Anı duvarı ---------- */
 .memories { padding: 0 18px 24px; }
 .memories .cat-title { padding-left: 0; }
-.memory-form { display: flex; gap: 10px; align-items: center; }
-.memory-form input { flex: 1; }
-.memory-form .btn { flex: 0 0 auto; background: var(--green); border-color: var(--green); color: #fff; cursor: pointer; }
 .memory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 12px; }
 .memory-grid figure { margin: 0; }
 .memory-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: var(--r); background: var(--green-soft); }

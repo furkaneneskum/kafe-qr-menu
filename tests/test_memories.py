@@ -40,3 +40,10 @@ def test_hourly_limit_per_table(conn, sample, now, tmp_path):
 def test_delete_unknown(conn, tmp_path):
     with pytest.raises(NotFoundError):
         memories.delete_memory(conn, 999, tmp_path)
+
+
+def test_site_info(conn):
+    from app.services import site
+    assert site.get_info(conn) == {"instagram": "", "phone": ""}
+    site.set_info(conn, "https://www.instagram.com/@kafe.adi/", " 0392 123 45 67 ")
+    assert site.get_info(conn) == {"instagram": "kafe.adi", "phone": "0392 123 45 67"}
