@@ -10,14 +10,17 @@
   --accent: #c47a35;
   --danger: #b4443a;
   --radius: 12px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --font-head: "Fraunces", Georgia, "Times New Roman", serif;
+  --shadow: 0 1px 2px rgba(42, 36, 32, .05), 0 4px 14px rgba(42, 36, 32, .05);
+  font-family: var(--font-body);
   font-size: 16px;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.45; }
-h1, h2, h3 { margin: 0 0 .4em; line-height: 1.25; }
-h1 { font-size: 1.3rem; }
+h1, h2, h3 { margin: 0 0 .4em; line-height: 1.25; font-family: var(--font-head); font-weight: 600; letter-spacing: -.01em; }
+h1 { font-size: 1.45rem; }
 h2 { font-size: 1.1rem; }
 h3 { font-size: 1rem; }
 a { color: var(--brand); }
@@ -206,3 +209,25 @@ table.data td .btn-sm, table.data td button { margin: 2px 0; }
   background: #c0392b; color: #fff; font-size: .75rem; font-weight: 700; text-align: center; }
 dialog.ask { border: 1px solid var(--line); border-radius: 12px; padding: 18px; width: min(92vw, 360px); }
 dialog.ask::backdrop { background: rgba(0, 0, 0, .35); }
+
+
+/* ---------- Son rötuşlar ---------- */
+body { -webkit-font-smoothing: antialiased; }
+.card { box-shadow: var(--shadow); }
+button, .btn { font-weight: 500; letter-spacing: .005em; }
+.btn-primary { box-shadow: 0 1px 2px rgba(42, 36, 32, .2); }
+.topbar { box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
+.topbar h1 { font-size: 1.15rem; }
+.cust-header { padding: 22px 16px 14px; }
+.cust-header h1 { font-size: 1.7rem; }
+.chip { font-weight: 500; }
+.cat-title { font-size: 1.25rem; padding-top: 26px; }
+.item { padding: 16px; }
+.item-name { font-size: 1.04rem; }
+.item-price { color: var(--brand); font-variant-numeric: tabular-nums; }
+.thumb { border-radius: 10px; }
+.total, .kpi .value { font-variant-numeric: tabular-nums; }
+.kpi .value { font-family: var(--font-head); font-weight: 600; }
+table.data th { text-transform: uppercase; letter-spacing: .04em; font-size: .74rem; }
+.sheet { box-shadow: 0 -8px 30px rgba(0, 0, 0, .12); }
+.badge { letter-spacing: .01em; }
