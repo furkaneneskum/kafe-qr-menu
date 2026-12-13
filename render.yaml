@@ -1,0 +1,31 @@
+# Render (ücretsiz plan) için kurulum dosyası.
+# Not: Ücretsiz planda disk kalıcı değildir; uygulama uyuyup uyandığında veritabanı
+# sıfırlanır ve demo menü + hesaplar aşağıdaki ayarlardan yeniden oluşturulur.
+services:
+  - type: web
+    name: kafe-qr-menu
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: KAFE_ENV
+        value: production
+      - key: KAFE_NAME
+        value: Kafe
+      - key: KAFE_TIMEZONE
+        value: Europe/Nicosia
+      - key: KAFE_DEMO_PHOTOS
+        value: "1"
+      - key: KAFE_SECRET_KEY
+        generateValue: true
+      # Aşağıdakileri Render panelinde sen girersin (GitHub'a yazılmaz):
+      - key: KAFE_PUBLIC_BASE_URL
+        sync: false
+      - key: KAFE_ADMIN_PASSWORD
+        sync: false
+      - key: KAFE_STAFF_PASSWORD
+        sync: false
