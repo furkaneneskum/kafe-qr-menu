@@ -16,7 +16,7 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 
 ![Siparişler](docs/screenshots/panel-siparisler.png)
 ![Günlük rapor](docs/screenshots/panel-rapor.png)
-![Masalar ve QR kodlar](docs/screenshots/panel-masalar-qr.png)
+![Menü yönetimi](docs/screenshots/panel-menu.png)
 
 > Yukarıdaki ekran görüntülerinde örnek (demo) menü ve sipariş verisi vardır.
 
