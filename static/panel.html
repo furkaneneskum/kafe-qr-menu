@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel</title>
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -54,11 +51,9 @@
       <nav class="tabs no-print">
         <button class="tab" data-tab="board">Siparişler <span class="count hidden" id="board-count"></span></button>
         <button class="tab admin-only" data-tab="report">Rapor</button>
-        <button class="tab admin-only" data-tab="orders">Geçmiş</button>
         <button class="tab admin-only" data-tab="items">Menü</button>
         <button class="tab admin-only" data-tab="tables">Masalar ve QR</button>
-        <button class="tab admin-only" data-tab="users">Personel</button>
-        <button class="tab" data-tab="account">Hesabım</button>
+        <button class="tab" data-tab="account">Ayarlar</button>
       </nav>
 
       <!-- Mutfak ve servis -->
@@ -84,10 +79,7 @@
           <div class="card"><h3>En çok satanlar</h3><div id="top-items"></div></div>
           <div class="card"><h3>Saatlik satış</h3><div class="bars" id="hourly"></div></div>
         </div>
-      </section>
-
-      <!-- Sipariş geçmişi -->
-      <section data-panel="orders" class="hidden">
+        <h2 class="section-gap">Siparişler</h2>
         <div class="row" style="max-width:520px;margin-bottom:12px">
           <div><label for="orders-day">Gün</label><input type="date" id="orders-day"></div>
           <div><label for="orders-status">Durum</label>
@@ -158,8 +150,10 @@
         <div class="grid-cards section-gap print-area" id="tables-grid"></div>
       </section>
 
-      <!-- Personel -->
-      <section data-panel="users" class="hidden">
+      <!-- Ayarlar -->
+      <section data-panel="account" class="hidden">
+        <div class="admin-only">
+          <h2>Personel hesapları</h2>
         <form class="card row" id="user-form">
           <div><label>Kullanıcı adı</label><input name="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+"></div>
           <div><label>Parola (en az 8)</label><input name="password" type="password" required minlength="8" autocomplete="new-password"></div>
@@ -175,12 +169,9 @@
             <tbody id="users-body"></tbody>
           </table>
         </div>
-      </section>
-
-      <!-- Hesabım -->
-      <section data-panel="account" class="hidden">
+        </div>
+        <h2 class="section-gap">Parolam</h2>
         <form class="card" id="password-form" style="max-width:420px">
-          <h3>Parolamı değiştir</h3>
           <div class="field"><label for="pw-current">Mevcut parola</label>
             <input id="pw-current" name="current" type="password" autocomplete="current-password" required></div>
           <div class="field"><label for="pw-new">Yeni parola (en az 8 karakter)</label>

@@ -3,23 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kafe QR Menü</title>
-  <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <title>Kafe</title>
+  <meta http-equiv="refresh" content="0; url=/panel.html">
+  <script>location.replace("/panel.html" + location.hash);</script>
 </head>
-<body>
-  <header class="topbar"><h1>Kafe QR Menü ve Sipariş Sistemi</h1></header>
-  <main class="wrap" style="max-width:720px">
-    <div class="card">
-      <p>Müşteriler masadaki QR kodu okutarak menüyü açar ve sipariş verir. Personel tek bir panelden giriş yapar:</p>
-      <div class="row">
-        <a class="btn btn-primary" href="/panel.html">Personel paneli</a>
-      </div>
-      <p class="muted section-gap">Masa linkleri panelde, yönetici hesabıyla "Masalar ve QR" sekmesinde.</p>
-    </div>
-  </main>
-</body>
+<body><p>Personel girişi: <a href="/panel.html">panele git</a>. Müşteriler masadaki QR kodla gelir.</p></body>
 </html>

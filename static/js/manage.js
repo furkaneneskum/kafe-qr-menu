@@ -24,11 +24,10 @@ async function loadMenuTab() {
 
 // Panel (panel.js) sekme açılınca ilgili fonksiyonu bu tablodan çağırır.
 const manageLoaders = {
-  report: loadReport,
-  orders: loadOrders,
+  report: () => { loadReport(); loadOrders(); },
   items: loadMenuTab,
   tables: loadTables,
-  users: loadUsers,
+  account: () => (currentUser && currentUser.role === "admin" ? loadUsers() : null),
 };
 
 // --- Rapor ---------------------------------------------------------------------

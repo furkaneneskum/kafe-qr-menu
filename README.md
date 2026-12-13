@@ -29,9 +29,9 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 - "Garson çağır" ve "Hesap iste" butonları
 
 **Personel paneli (`/panel.html`, tek giriş)**
-Personel yalnızca "Mutfak ve servis" ve "Hesabım" sekmelerini görür. Yönetici tüm sekmeleri görür. Yetki kontrolü sunucuda da yapılır.
+Adres kökü (`/`) da buraya yönlenir. Mutfak, yönetim ve ayarlar tek sayfada beş sekmedir: Siparişler, Rapor, Menü, Masalar ve QR, Ayarlar. Personel yalnızca "Siparişler" ve "Ayarlar" sekmelerini (ayarlarda sadece kendi parolasını) görür; yönetici hepsini görür. Yetki kontrolü sunucuda da yapılır.
 
-*Mutfak ve servis sekmesi*
+*Siparişler sekmesi (mutfak ve servis)*
 - Siparişler durumlarına göre sütunlarda, 5 saniyede bir güncellenir
 - Yeni sipariş veya çağrı gelince kısa bir sesli uyarı (kapatılabilir)
 - 15 dakikayı geçen siparişler kırmızıyla işaretlenir
@@ -41,10 +41,9 @@ Personel yalnızca "Mutfak ve servis" ve "Hesabım" sekmelerini görür. Yöneti
 - Ürün ve kategori ekleme, düzenleme, "tükendi" olarak işaretleme
 - Ürün fotoğrafı yükleme: fotoğraf tarayıcıda küçültülür, sunucuda gerçekten resim olup olmadığı kontrol edilir
 - Masa ekleme, QR kod oluşturma ve yazdırma, QR kodu yenileme (QR sunucuda üretilir, internet gerekmez)
-- Personel hesapları, parola sıfırlama, hesabı pasifleştirme
-- Hesabım: herkes kendi parolasını (mevcut parolayı bilerek) değiştirir
+- Ayarlar: personel hesapları, parola sıfırlama, hesabı pasifleştirme; herkes kendi parolasını (mevcut parolayı bilerek) değiştirir
 - İlk kurulum: sunucuda hiç hesap yokken panel "İlk kurulum" formunu gösterir; ilk yönetici parolasını sen tarayıcıda yazarsın
-- Gün ve duruma göre sipariş geçmişi
+- Rapor sekmesinde gün ve duruma göre sipariş geçmişi
 - Günlük rapor: ciro, tahsil edilen tutar, sipariş sayısı, ortalama tutar, en çok satanlar, saatlik satış
 
 ## Teknolojiler
