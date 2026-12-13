@@ -1,6 +1,6 @@
-# Kafe QR Menü ve Sipariş Sistemi
+# Cafe QR Menu and Ordering System
 
-Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu okutup menüyü telefonunda açar ve sipariş verir. Sipariş mutfak ekranına düşer. Yönetici ise menüyü, masaları, personeli ve günlük satışları panelden yönetir.
+Kafeler için geliştirdiğim QR kodlu menü ve sipariş uygulaması. Müşteri masadaki QR kodu okutup fotoğraflı menüden sipariş verir, garson çağırır ve anı fotoğrafı bırakır; personel siparişleri, menüyü, masaları ve raporu tek bir panelden yönetir. Python, FastAPI ve SQLite ile geliştirdim, Render üzerinde yayınladım.
 
 ## Ekran görüntüleri
 
