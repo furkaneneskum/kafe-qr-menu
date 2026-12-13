@@ -32,7 +32,7 @@ async function refresh() {
     const badge = $("board-count");
     badge.textContent = waiting;
     badge.classList.toggle("hidden", waiting === 0);
-    $("last-update").textContent = "Son güncelleme: " + new Date().toLocaleTimeString("tr-TR");
+    $("last-update").textContent = "";
     $("last-update").classList.remove("offline");
   } catch (err) {
     if (!handleAuthError(err)) {

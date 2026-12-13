@@ -213,15 +213,6 @@ function rememberOrder(id) {
   try { sessionStorage.setItem(ORDERS_KEY, JSON.stringify(ids)); } catch { /* yoksay */ }
 }
 
-const STATUS_HINTS = {
-  received: "Siparişiniz mutfağa iletildi.",
-  preparing: "Siparişiniz hazırlanıyor.",
-  ready: "Siparişiniz hazır, birazdan masanızda.",
-  served: "Afiyet olsun!",
-  paid: "Ödemeniz alındı, teşekkürler.",
-  cancelled: "Bu sipariş iptal edildi. Bilgi için garsona danışabilirsiniz.",
-};
-
 async function refreshMyOrders() {
   const ids = myOrderIds();
   if (!ids.length) return;
@@ -238,7 +229,6 @@ async function refreshMyOrders() {
         <span>Sipariş #${o.id} · ${localTime(o.created_at)}</span>
         ${statusBadge(o.status)}
       </div>
-      <div class="muted small">${STATUS_HINTS[o.status] || ""}</div>
       <ul class="plain">
         ${o.items.map((i) => `<li>${i.quantity}× ${esc(i.name)}${i.note ? ` <span class="muted">(${esc(i.note)})</span>` : ""}</li>`).join("")}
       </ul>

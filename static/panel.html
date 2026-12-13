@@ -11,12 +11,10 @@
   <!-- İlk kurulum: sunucuda hiç hesap yokken gösterilir -->
   <section id="setup" class="login card hidden">
     <h1>İlk kurulum</h1>
-    <p class="muted">Yönetici hesabını burada kendiniz açın. Parolayı yalnızca siz bilirsiniz.</p>
     <p class="error" id="setup-disabled"></p>
     <form>
       <div class="field"><label for="s-code">Kurulum kodu</label>
-        <input id="s-code" name="setup_code" type="password" autocomplete="off" required>
-        <div class="muted small">Sunucuda KAFE_SETUP_CODE olarak belirlediğiniz kod.</div></div>
+        <input id="s-code" name="setup_code" type="password" autocomplete="off" required></div>
       <div class="field"><label for="s-user">Yönetici kullanıcı adı</label>
         <input id="s-user" name="username" autocomplete="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+"></div>
       <div class="field"><label for="s-pass">Parola (en az 8 karakter)</label>
@@ -30,7 +28,6 @@
 
   <section id="login" class="login card hidden">
     <h1>Personel girişi</h1>
-    <p class="muted small">Mutfak ve yönetim tek yerde. Müşteriler masadaki QR kodla menüye ulaşır.</p>
     <form>
       <div class="field"><label for="u">Kullanıcı adı</label><input id="u" name="username" autocomplete="username" required></div>
       <div class="field"><label for="p">Parola</label><input id="p" name="password" type="password" autocomplete="current-password" required></div>
@@ -51,15 +48,15 @@
     <main class="wrap">
       <nav class="tabs no-print">
         <button class="tab" data-tab="board">Mutfak <span class="count hidden" id="board-count"></span></button>
-        <button class="tab admin-only" data-tab="report">Rapor</button>
         <button class="tab admin-only" data-tab="items">Menü</button>
         <button class="tab admin-only" data-tab="tables">Masalar ve QR</button>
+        <button class="tab admin-only" data-tab="report">Rapor</button>
         <button class="tab" data-tab="account">Ayarlar</button>
       </nav>
 
       <!-- Mutfak ve servis -->
       <section data-panel="board">
-        <div class="sub muted" id="last-update"></div>
+        <div class="sub offline" id="last-update"></div>
         <div class="requests" id="requests"></div>
         <div class="board">
           <section class="col"><h2>Yeni <span id="c-received"></span></h2><div id="received"></div></section>

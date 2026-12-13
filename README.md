@@ -29,7 +29,7 @@ Kafeler için QR kodlu menü ve sipariş sistemi. Müşteri masadaki QR kodu oku
 - "Garson çağır" ve "Hesap iste" butonları
 
 **Personel paneli (`/panel.html`, tek giriş)**
-Adres kökü (`/`) da buraya yönlenir. Mutfak, yönetim ve ayarlar tek sayfada beş sekmedir: Mutfak, Rapor, Menü, Masalar ve QR, Ayarlar. Personel yalnızca "Mutfak" ve "Ayarlar" sekmelerini (ayarlarda sadece kendi parolasını) görür; yönetici hepsini görür. Yetki kontrolü sunucuda da yapılır.
+Adres kökü (`/`) da buraya yönlenir. Mutfak, yönetim ve ayarlar tek sayfada beş sekmedir: Mutfak, Menü, Masalar ve QR, Rapor, Ayarlar. Personel yalnızca "Mutfak" ve "Ayarlar" sekmelerini (ayarlarda sadece kendi parolasını) görür; yönetici hepsini görür. Yetki kontrolü sunucuda da yapılır.
 
 *Mutfak sekmesi (sipariş ve servis)*
 - Siparişler durumlarına göre sütunlarda, 5 saniyede bir güncellenir

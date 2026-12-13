@@ -3,7 +3,7 @@
 //   yönetici  -> hepsi
 // Asıl yetki kontrolü sunucudadır; sekmeleri gizlemek yalnızca düzen içindir.
 
-const PANEL_TABS = ["board", "report", "items", "tables", "account"];
+const PANEL_TABS = ["board", "items", "tables", "report", "account"];
 let panelUser = null;
 
 function allowedTab(name) {
