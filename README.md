@@ -16,7 +16,6 @@ Kafeler için geliştirdiğim QR kodlu menü ve sipariş uygulaması. Müşteri 
 
 ![Siparişler](docs/screenshots/panel-siparisler.png)
 ![Günlük rapor](docs/screenshots/panel-rapor.png)
-![Menü yönetimi](docs/screenshots/panel-menu.png)
 
 > Yukarıdaki ekran görüntülerinde örnek (demo) menü ve sipariş verisi vardır.
 
