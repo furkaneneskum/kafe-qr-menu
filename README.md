@@ -4,15 +4,12 @@ Kafeler için geliştirdiğim QR kodlu menü ve sipariş uygulaması. Müşteri 
 
 ## Ekran görüntüleri
 
-**Müşteri (telefon)**
+**Müşteri (telefon): fotoğraflı menü ve sepet**
 
-<p>
-  <img src="docs/screenshots/musteri-menu.png" width="250" alt="Fotoğraflı menü">
-  <img src="docs/screenshots/musteri-menu-yiyecek-tatli.png" width="250" alt="Yiyecek ve tatlılar">
-  <img src="docs/screenshots/musteri-sepet.png" width="250" alt="Sepet">
-</p>
+![Menü: sıcak içecekler, yiyecekler ve tatlılar](docs/screenshots/musteri-menu.png)
+![Sepetteki ürünler ve sipariş notu](docs/screenshots/musteri-sepet.png)
 
-**Personel paneli**
+**Personel paneli: mutfak ekranı ve günlük rapor**
 
 ![Siparişler](docs/screenshots/panel-siparisler.png)
 ![Günlük rapor](docs/screenshots/panel-rapor.png)
