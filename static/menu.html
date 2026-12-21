@@ -2,12 +2,12 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Menü</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/css/style.css">
 </head>
-<body>
+<body class="menu-page">
   <header class="cust-header">
     <div class="cust">
       <div class="cust-top">
@@ -56,9 +56,13 @@
     </section>
   </main>
 
-  <div class="cartbar hidden" id="cartbar">
+  <div class="dock" id="dock">
     <div class="inner">
-      <button class="btn-primary" id="open-cart">
+      <div class="brand">
+        <span class="logo" id="cafe-logo" aria-hidden="true">K</span>
+        <span class="brand-text"><strong id="dock-name">Kafe</strong><span id="dock-table"></span></span>
+      </div>
+      <button class="btn-primary hidden" id="open-cart">
         <span id="cart-count">Sepet</span>
         <span id="cart-total"></span>
       </button>

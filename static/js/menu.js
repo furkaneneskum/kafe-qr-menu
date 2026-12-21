@@ -21,11 +21,19 @@ async function loadMenu() {
     $("cafe-name").textContent = data.cafe.name;
     document.title = `${data.cafe.name} · Menü`;
     $("table-name").textContent = data.table.name;
+    showBrand(data.cafe.name, data.table.name);
     showContact(data.cafe);
     renderMenu(data.categories);
   } catch (err) {
     showLoadError(err.message);
   }
+}
+
+// Alttaki sabit çubukta kafenin adı ve logosu (şimdilik adın baş harfi) görünür.
+function showBrand(cafeName, tableName) {
+  $("dock-name").textContent = cafeName;
+  $("dock-table").textContent = tableName;
+  $("cafe-logo").textContent = cafeName.trim().charAt(0).toLocaleUpperCase("tr") || "K";
 }
 
 function showContact(cafe) {
@@ -85,12 +93,46 @@ function renderMenu(categories) {
       })
       .join("");
   }
+  updateActiveChip();
   // Menü yenilendiğinde artık satışta olmayan ürünleri sepetten çıkar.
   for (const id of [...cart.keys()]) {
     if (!items.has(id)) cart.delete(id);
   }
   renderCart();
 }
+
+// Kaydırırken üstteki kategori satırında o an görünen kategori vurgulanır.
+let spyQueued = false;
+function updateActiveChip() {
+  spyQueued = false;
+  const chips = $("chips");
+  const titles = [...document.querySelectorAll("#menu .cat-title")];
+  if (!titles.length) return;
+  const line = chips.offsetHeight + 24;
+  let current = titles[0];
+  for (const t of titles) {
+    if (t.getBoundingClientRect().top <= line) current = t;
+  }
+  // Sayfanın en altına gelindiyse son kategori seçili olsun.
+  if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+    current = titles[titles.length - 1];
+  }
+  chips.querySelectorAll(".chip").forEach((chip) => {
+    const on = chip.getAttribute("href") === `#${current.id}`;
+    chip.classList.toggle("on", on);
+    if (on) {
+      chip.setAttribute("aria-current", "true");
+      // Satırı yatay kaydır; sayfayı oynatmaz.
+      const left = chip.offsetLeft - (chips.clientWidth - chip.offsetWidth) / 2;
+      chips.scrollTo({ left: Math.max(0, left), behavior: "auto" });
+    } else {
+      chip.removeAttribute("aria-current");
+    }
+  });
+}
+window.addEventListener("scroll", () => {
+  if (!spyQueued) { spyQueued = true; requestAnimationFrame(updateActiveChip); }
+}, { passive: true });
 
 // Ürün fotoğrafı; yoksa ürün adının baş harfiyle sade bir kutu.
 function thumb(item) {
@@ -125,7 +167,7 @@ function renderCart() {
   });
 
   const count = [...cart.values()].reduce((sum, line) => sum + line.qty, 0);
-  $("cartbar").classList.toggle("hidden", count === 0);
+  $("open-cart").classList.toggle("hidden", count === 0);
   $("cart-count").textContent = `Sepeti gör (${count})`;
   $("cart-total").textContent = money(cartTotal());
   $("sheet-total").textContent = money(cartTotal());
