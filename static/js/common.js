@@ -165,3 +165,86 @@ function resizeImage(file, maxSize = 800) {
     img.src = url;
   });
 }
+
+
+// --- Fotoğraf görüntüleyici (anı duvarı) ---------------------------------------
+// Duvardaki bir fotoğrafa dokununca tam ekran açılır; oklarla diğerlerine geçilir,
+// "İndir" düğmesi dosyayı kaydeder. Hem menüde hem panelde çalışır.
+
+(function () {
+  let box = null, imgEl = null, countEl = null, dlEl = null;
+  let list = [], index = 0;
+
+  function build() {
+    box = document.createElement("div");
+    box.className = "viewer hidden";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.setAttribute("aria-label", "Fotoğraf");
+    box.innerHTML = `
+      <div class="viewer-bar">
+        <span class="viewer-count"></span>
+        <a class="btn-sm viewer-dl" download>İndir</a>
+        <button type="button" class="btn-sm viewer-close">Kapat</button>
+      </div>
+      <button type="button" class="viewer-nav viewer-prev" aria-label="Önceki">‹</button>
+      <img alt="">
+      <button type="button" class="viewer-nav viewer-next" aria-label="Sonraki">›</button>`;
+    document.body.appendChild(box);
+    imgEl = box.querySelector("img");
+    countEl = box.querySelector(".viewer-count");
+    dlEl = box.querySelector(".viewer-dl");
+    box.querySelector(".viewer-close").addEventListener("click", close);
+    box.querySelector(".viewer-prev").addEventListener("click", () => step(-1));
+    box.querySelector(".viewer-next").addEventListener("click", () => step(1));
+    // Fotoğrafın dışındaki boş alana dokununca kapanır.
+    box.addEventListener("click", (e) => { if (e.target === box) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (box.classList.contains("hidden")) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") step(-1);
+      else if (e.key === "ArrowRight") step(1);
+    });
+    // Telefonda parmakla sola/sağa kaydırınca diğer fotoğrafa geçer.
+    let startX = null;
+    box.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);
+    });
+  }
+
+  function show() {
+    const src = list[index];
+    imgEl.src = src;
+    dlEl.href = src;
+    dlEl.setAttribute("download", src.split("/").pop() || "fotograf.jpg");
+    countEl.textContent = list.length > 1 ? `${index + 1} / ${list.length}` : "";
+    box.classList.toggle("single", list.length < 2);
+  }
+  function step(d) {
+    if (list.length < 2) return;
+    index = (index + d + list.length) % list.length;
+    show();
+  }
+  function close() {
+    box.classList.add("hidden");
+    imgEl.removeAttribute("src");
+    document.body.classList.remove("viewer-open");
+  }
+
+  document.addEventListener("click", (e) => {
+    const img = e.target.closest(".memory-grid img");
+    if (!img) return;
+    if (!box) build();
+    const imgs = [...img.closest(".memory-grid").querySelectorAll("img")];
+    list = imgs.map((i) => i.getAttribute("src"));
+    index = imgs.indexOf(img);
+    show();
+    box.classList.remove("hidden");
+    document.body.classList.add("viewer-open");
+    box.querySelector(".viewer-close").focus();
+  });
+})();

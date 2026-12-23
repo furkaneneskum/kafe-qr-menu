@@ -237,3 +237,16 @@ body.menu-page::before { content: ""; position: fixed; inset: 0; z-index: -1; ba
 .menu-page main.cust { width: calc(100% - 20px); margin: 0 auto; padding-bottom: 20px; background: rgba(255, 246, 232, .58); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); border: 0; }
 .menu-page .chips { background: #fffcf7; }
 .menu-page .toast { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* Fotoğraf görüntüleyici */
+.memory-grid img { cursor: zoom-in; }
+body.viewer-open { overflow: hidden; }
+.viewer { position: fixed; inset: 0; z-index: 200; background: rgba(20, 14, 9, .94); display: flex; align-items: center; justify-content: center; padding: 56px 0 16px; }
+.viewer img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.viewer-bar { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px; padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); }
+.viewer-count { flex: 1; color: #e8dfd2; font-size: .9rem; }
+.viewer-bar .btn-sm { background: #fffcf7; color: var(--ink); border: 1px solid #fffcf7; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.viewer-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 64px; border: 0; background: rgba(0, 0, 0, .35); color: #fff; font-size: 2rem; line-height: 1; cursor: pointer; }
+.viewer-prev { left: 0; }
+.viewer-next { right: 0; }
+.viewer.single .viewer-nav { display: none; }
