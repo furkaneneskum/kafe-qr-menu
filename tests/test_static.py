@@ -13,7 +13,7 @@ DECLARATION = re.compile(r"^(?:async\s+)?(?:const|let|var|function|class)\s+([A-
 
 
 def scripts_of(page: Path) -> list[Path]:
-    srcs = re.findall(r'<script src="(/js/[^"]+)"', page.read_text(encoding="utf-8"))
+    srcs = re.findall(r'<script src="(/js/[^"?]+)"', page.read_text(encoding="utf-8"))
     return [STATIC / s.lstrip("/") for s in srcs]
 
 
